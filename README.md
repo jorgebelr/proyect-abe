@@ -45,6 +45,9 @@ proyect-abe/
 │   ├── __init__.py
 │   ├── data_loader.py             # Carga de datos, cálculo de ratings y métricas avanzadas
 │   ├── analysis.py                # Generador de análisis y diagnósticos automáticos estructurados
+│   ├── scrapers/
+│   │   ├── __init__.py
+│   │   └── abe_official_sync.py   # Extractor oficial en tiempo real desde abemexico.org
 │   ├── models/
 │   │   ├── __init__.py
 │   │   ├── win_predictor.py       # Modelo interpretable de clasificación (Regresión Logística)
@@ -78,12 +81,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Ejecutar pruebas del pipeline
+### 4. Sincronizar datos oficiales desde abemexico.org
+```bash
+python3 src/scrapers/abe_scraper.py
+```
+
+### 5. Ejecutar pruebas del pipeline
 ```bash
 python3 tests/test_pipeline.py
 ```
 
-### 5. Lanzar la aplicación interactiva
+### 6. Lanzar la aplicación interactiva
 ```bash
 streamlit run app.py
 ```
