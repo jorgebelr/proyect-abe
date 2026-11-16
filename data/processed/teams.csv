@@ -1,0 +1,19 @@
+id,name,short_name,campus,base_rating,primary_color,secondary_color
+UDLAP,Aztecas UDLAP,UDLAP,"Cholula, Puebla",86.5,#006341,#E57200
+UPAEP,Águilas UPAEP,UPAEP,"Puebla, Puebla",85.0,#D32F2F,#FFFFFF
+ITESM_MTY,Borregos Tec Monterrey,Tec MTY,"Monterrey, N.L.",87.0,#002B49,#FFFFFF
+ITESM_TOL,Borregos Tec Toluca,Tec Toluca,"Toluca, Edo. Méx.",84.5,#002B49,#B1B3B3
+ITESM_GDL,Borregos Tec Guadalajara,Tec GDL,"Guadalajara, Jal.",82.0,#002B49,#008080
+ITESM_PUE,Borregos Tec Puebla,Tec Puebla,"Puebla, Puebla",83.5,#002B49,#00A3E0
+ITESM_HGO,Borregos Tec Hidalgo,Tec Hidalgo,"Pachuca, Hgo.",83.0,#002B49,#4A777A
+CEU,Gallos CEU,CEU Monterrey,"Monterrey, N.L.",85.5,#FDB813,#00205B
+UANL,Tigres UANL,Tigres UANL,"San Nicolás, N.L.",81.5,#FFC72C,#003DA5
+UP_MEX,Panteras UP México,UP CDMX,Ciudad de México,80.5,#8B0000,#000000
+UP_GDL,Panteras UP Guadalajara,UP GDL,"Guadalajara, Jal.",81.0,#8B0000,#DAA520
+UNAM,Pumas UNAM,Pumas UNAM,Ciudad de México,79.0,#002B49,#B3995D
+UAMN,Leones Anáhuac México Norte,Anáhuac Norte,"Huixquilucan, Edo. Méx.",80.0,#FF5900,#FFFFFF
+UAQ,Leones Anáhuac Querétaro,Anáhuac QRO,"Querétaro, Qro.",77.5,#FF5900,#333333
+UV,Halcones UV,Halcones UV,"Xalapa, Ver.",76.5,#00853E,#FFFFFF
+INTER,Halcones U. Interamericana,Interamericana,"Puebla, Puebla",78.5,#FF6B00,#002855
+CETYS,Zorros CETYS Universidad,CETYS,"Mexicali, B.C.",75.0,#FFE500,#000000
+ITESM_SF,Borregos Tec Santa Fe,Tec Santa Fe,Ciudad de México,74.0,#002B49,#768692

@@ -1,0 +1,181 @@
+player_id,name,team_id,team_name,position,jersey,ppg,rpg,apg,mpg,usage_pct,is_starter
+P0001,Iván Jiménez,UDLAP,Aztecas UDLAP,Base,10,19.5,8.1,3.9,33.1,29.3,True
+P0002,Rodrigo González,UDLAP,Aztecas UDLAP,Escolta,23,16.9,7.3,5.7,32.0,24.1,True
+P0003,Carlos López,UDLAP,Aztecas UDLAP,Alero,33,8.6,4.6,4.0,22.1,19.8,True
+P0004,Fernando Sánchez,UDLAP,Aztecas UDLAP,Ala-Pívot,3,9.8,4.4,3.8,26.6,16.6,True
+P0005,Luis Reyes,UDLAP,Aztecas UDLAP,Pívot,0,11.1,3.1,3.0,26.0,16.7,True
+P0006,Daniel Sánchez,UDLAP,Aztecas UDLAP,Base,44,3.6,2.2,1.9,17.9,10.3,False
+P0007,Emiliano Reyes,UDLAP,Aztecas UDLAP,Escolta,3,6.2,2.1,1.1,15.3,15.5,False
+P0008,Mauricio Torres,UDLAP,Aztecas UDLAP,Alero,13,7.2,2.7,1.0,15.7,11.5,False
+P0009,Bruno Reyes,UDLAP,Aztecas UDLAP,Ala-Pívot,21,5.1,2.1,1.5,9.6,11.1,False
+P0010,Luis Vázquez,UDLAP,Aztecas UDLAP,Pívot,34,7.1,1.3,1.3,9.4,10.2,False
+P0011,Daniel Reyes,UPAEP,Águilas UPAEP,Base,44,15.8,5.4,6.0,30.3,31.6,True
+P0012,Alejandro Jiménez,UPAEP,Águilas UPAEP,Escolta,11,20.3,6.7,5.0,32.1,30.1,True
+P0013,David Sánchez,UPAEP,Águilas UPAEP,Alero,34,10.2,4.6,3.9,28.5,21.4,True
+P0014,David Torres,UPAEP,Águilas UPAEP,Ala-Pívot,11,11.0,6.5,2.9,24.5,17.2,True
+P0015,Rodrigo Ramírez,UPAEP,Águilas UPAEP,Pívot,11,12.0,3.8,2.6,27.7,17.2,True
+P0016,Santiago Cruz,UPAEP,Águilas UPAEP,Base,4,2.4,1.2,1.9,12.6,12.5,False
+P0017,David Flores,UPAEP,Águilas UPAEP,Escolta,9,6.5,3.5,1.0,14.6,14.6,False
+P0018,Daniel Martínez,UPAEP,Águilas UPAEP,Alero,3,5.6,1.5,1.8,12.9,11.7,False
+P0019,Diego Sánchez,UPAEP,Águilas UPAEP,Ala-Pívot,10,4.3,1.1,0.7,15.4,10.0,False
+P0020,Diego Rodríguez,UPAEP,Águilas UPAEP,Pívot,1,4.3,2.6,0.6,17.7,11.4,False
+P0021,Fernando Vázquez,ITESM_MTY,Borregos Tec Monterrey,Base,9,18.0,6.0,3.8,28.0,29.8,True
+P0022,Daniel Reyes,ITESM_MTY,Borregos Tec Monterrey,Escolta,10,23.5,5.6,5.3,33.9,30.8,True
+P0023,Mateo Rodríguez,ITESM_MTY,Borregos Tec Monterrey,Alero,34,11.0,4.4,2.6,26.4,20.9,True
+P0024,Fernando Morales,ITESM_MTY,Borregos Tec Monterrey,Ala-Pívot,44,9.6,4.7,4.0,27.3,21.9,True
+P0025,Carlos Morales,ITESM_MTY,Borregos Tec Monterrey,Pívot,11,13.0,4.8,3.2,25.9,16.5,True
+P0026,Carlos Gómez,ITESM_MTY,Borregos Tec Monterrey,Base,7,5.0,3.1,0.8,15.6,13.5,False
+P0027,Iván Vázquez,ITESM_MTY,Borregos Tec Monterrey,Escolta,13,7.2,1.1,0.9,13.6,11.8,False
+P0028,Daniel Sánchez,ITESM_MTY,Borregos Tec Monterrey,Alero,11,5.9,3.3,0.7,12.7,13.1,False
+P0029,Rodrigo Ramírez,ITESM_MTY,Borregos Tec Monterrey,Ala-Pívot,10,4.0,3.8,1.7,14.7,14.3,False
+P0030,Javier Hernández,ITESM_MTY,Borregos Tec Monterrey,Pívot,10,4.5,3.8,1.5,15.0,15.2,False
+P0031,Bruno Morales,ITESM_TOL,Borregos Tec Toluca,Base,24,17.8,8.5,3.7,30.8,26.7,True
+P0032,Alejandro Reyes,ITESM_TOL,Borregos Tec Toluca,Escolta,44,23.6,8.8,5.5,33.8,28.5,True
+P0033,Diego Díaz,ITESM_TOL,Borregos Tec Toluca,Alero,0,14.2,5.2,2.7,21.5,20.7,True
+P0034,Iván Hernández,ITESM_TOL,Borregos Tec Toluca,Ala-Pívot,1,12.9,4.7,1.9,27.6,16.1,True
+P0035,Fernando González,ITESM_TOL,Borregos Tec Toluca,Pívot,34,12.7,7.4,2.9,22.1,20.2,True
+P0036,Mauricio Pérez,ITESM_TOL,Borregos Tec Toluca,Base,0,6.5,2.6,2.0,7.6,13.0,False
+P0037,David Morales,ITESM_TOL,Borregos Tec Toluca,Escolta,9,6.0,3.6,0.8,15.8,13.3,False
+P0038,Sebastián Reyes,ITESM_TOL,Borregos Tec Toluca,Alero,9,4.2,1.4,1.8,8.7,11.9,False
+P0039,David Vázquez,ITESM_TOL,Borregos Tec Toluca,Ala-Pívot,7,3.6,3.6,1.5,15.8,11.5,False
+P0040,Santiago Jiménez,ITESM_TOL,Borregos Tec Toluca,Pívot,0,5.4,2.7,1.7,17.0,10.1,False
+P0041,Daniel García,ITESM_GDL,Borregos Tec Guadalajara,Base,9,21.1,4.8,4.9,30.3,26.5,True
+P0042,Rodrigo Martínez,ITESM_GDL,Borregos Tec Guadalajara,Escolta,33,18.4,7.6,4.2,33.9,27.2,True
+P0043,Mateo Hernández,ITESM_GDL,Borregos Tec Guadalajara,Alero,4,8.9,6.5,2.5,23.9,20.1,True
+P0044,Sebastián Hernández,ITESM_GDL,Borregos Tec Guadalajara,Ala-Pívot,21,10.5,3.3,2.7,28.5,19.9,True
+P0045,Diego Sánchez,ITESM_GDL,Borregos Tec Guadalajara,Pívot,3,12.5,5.8,2.3,23.8,20.5,True
+P0046,Javier López,ITESM_GDL,Borregos Tec Guadalajara,Base,21,2.6,1.8,0.9,11.8,15.9,False
+P0047,Sebastián Reyes,ITESM_GDL,Borregos Tec Guadalajara,Escolta,24,2.4,2.6,0.8,17.7,10.7,False
+P0048,David Gómez,ITESM_GDL,Borregos Tec Guadalajara,Alero,3,4.2,3.2,1.6,11.7,12.1,False
+P0049,Emiliano Pérez,ITESM_GDL,Borregos Tec Guadalajara,Ala-Pívot,7,4.2,1.8,0.8,12.3,11.6,False
+P0050,Emiliano Hernández,ITESM_GDL,Borregos Tec Guadalajara,Pívot,44,3.6,3.0,2.0,13.6,10.5,False
+P0051,Gabriel Morales,ITESM_PUE,Borregos Tec Puebla,Base,10,16.1,9.3,4.0,28.7,28.8,True
+P0052,Sebastián Martínez,ITESM_PUE,Borregos Tec Puebla,Escolta,21,20.7,7.7,3.9,28.1,31.7,True
+P0053,Rodrigo López,ITESM_PUE,Borregos Tec Puebla,Alero,24,10.0,6.0,3.5,25.5,17.9,True
+P0054,Gabriel López,ITESM_PUE,Borregos Tec Puebla,Ala-Pívot,33,10.1,5.7,3.9,28.5,16.6,True
+P0055,Mateo Gómez,ITESM_PUE,Borregos Tec Puebla,Pívot,13,9.4,7.3,3.6,27.9,17.2,True
+P0056,Fernando Gómez,ITESM_PUE,Borregos Tec Puebla,Base,1,5.2,3.1,1.5,11.5,10.1,False
+P0057,Luis Flores,ITESM_PUE,Borregos Tec Puebla,Escolta,0,5.2,1.8,1.2,17.5,12.4,False
+P0058,Fernando Jiménez,ITESM_PUE,Borregos Tec Puebla,Alero,1,6.6,1.6,1.5,17.7,10.6,False
+P0059,Mauricio González,ITESM_PUE,Borregos Tec Puebla,Ala-Pívot,10,2.0,2.3,0.6,15.2,15.5,False
+P0060,Alejandro Torres,ITESM_PUE,Borregos Tec Puebla,Pívot,23,4.4,1.8,1.2,15.0,10.1,False
+P0061,David Díaz,ITESM_HGO,Borregos Tec Hidalgo,Base,33,20.4,7.6,5.2,29.9,29.7,True
+P0062,Javier Reyes,ITESM_HGO,Borregos Tec Hidalgo,Escolta,10,16.3,5.5,6.1,33.9,24.1,True
+P0063,David Flores,ITESM_HGO,Borregos Tec Hidalgo,Alero,34,10.0,4.0,2.4,22.2,16.4,True
+P0064,Rodrigo Martínez,ITESM_HGO,Borregos Tec Hidalgo,Ala-Pívot,7,11.3,6.3,3.3,26.1,16.5,True
+P0065,Mauricio Sánchez,ITESM_HGO,Borregos Tec Hidalgo,Pívot,33,14.2,6.8,3.7,27.4,21.6,True
+P0066,Mauricio Morales,ITESM_HGO,Borregos Tec Hidalgo,Base,9,5.0,1.6,1.4,15.2,14.4,False
+P0067,Carlos Jiménez,ITESM_HGO,Borregos Tec Hidalgo,Escolta,34,4.9,1.2,1.1,17.1,13.5,False
+P0068,Bruno Pérez,ITESM_HGO,Borregos Tec Hidalgo,Alero,11,5.0,1.8,1.1,16.8,14.0,False
+P0069,Sebastián Gómez,ITESM_HGO,Borregos Tec Hidalgo,Ala-Pívot,33,6.3,2.4,1.4,9.7,14.2,False
+P0070,David Ramírez,ITESM_HGO,Borregos Tec Hidalgo,Pívot,13,4.4,2.3,1.5,17.3,10.4,False
+P0071,Carlos Torres,CEU,Gallos CEU,Base,4,22.3,6.0,4.6,28.2,26.4,True
+P0072,Santiago Sánchez,CEU,Gallos CEU,Escolta,24,19.7,4.8,4.7,35.4,24.8,True
+P0073,Fernando Jiménez,CEU,Gallos CEU,Alero,13,13.1,4.8,3.4,22.3,17.0,True
+P0074,Rodrigo Jiménez,CEU,Gallos CEU,Ala-Pívot,23,9.5,3.3,2.2,26.0,21.3,True
+P0075,Javier Reyes,CEU,Gallos CEU,Pívot,33,13.4,6.1,2.1,22.6,17.9,True
+P0076,Carlos Martínez,CEU,Gallos CEU,Base,7,3.4,2.5,1.3,10.9,12.1,False
+P0077,Rodrigo Morales,CEU,Gallos CEU,Escolta,24,6.6,3.4,1.0,17.1,15.7,False
+P0078,Rodrigo Cruz,CEU,Gallos CEU,Alero,23,3.8,2.1,1.3,17.4,15.3,False
+P0079,Eduardo Jiménez,CEU,Gallos CEU,Ala-Pívot,13,2.6,2.2,1.3,12.5,11.2,False
+P0080,Luis Gómez,CEU,Gallos CEU,Pívot,10,6.7,3.0,1.8,16.4,14.5,False
+P0081,Daniel Flores,UANL,Tigres UANL,Base,9,19.1,7.6,3.6,33.4,25.4,True
+P0082,Mauricio Ramírez,UANL,Tigres UANL,Escolta,7,21.3,5.6,3.4,29.3,24.0,True
+P0083,David Sánchez,UANL,Tigres UANL,Alero,1,12.8,6.3,3.0,21.5,16.5,True
+P0084,Sebastián Flores,UANL,Tigres UANL,Ala-Pívot,1,8.6,3.7,3.9,22.2,18.1,True
+P0085,Daniel Pérez,UANL,Tigres UANL,Pívot,4,9.1,4.0,3.0,25.5,17.5,True
+P0086,Sebastián Jiménez,UANL,Tigres UANL,Base,7,2.3,2.2,0.9,9.4,15.8,False
+P0087,Luis Cruz,UANL,Tigres UANL,Escolta,1,5.4,2.7,1.1,11.7,13.2,False
+P0088,Sebastián Cruz,UANL,Tigres UANL,Alero,4,5.8,3.1,0.8,12.5,12.5,False
+P0089,Eduardo Pérez,UANL,Tigres UANL,Ala-Pívot,7,6.8,2.9,1.3,8.3,13.6,False
+P0090,Carlos Díaz,UANL,Tigres UANL,Pívot,3,2.6,2.0,0.7,14.6,11.2,False
+P0091,David García,UP_MEX,Panteras UP México,Base,0,18.8,9.0,3.7,32.1,27.4,True
+P0092,Daniel Cruz,UP_MEX,Panteras UP México,Escolta,24,15.7,8.5,3.2,31.8,28.5,True
+P0093,Diego Jiménez,UP_MEX,Panteras UP México,Alero,1,12.3,6.1,2.4,20.1,20.3,True
+P0094,Carlos Cruz,UP_MEX,Panteras UP México,Ala-Pívot,11,11.7,6.8,3.8,27.6,18.9,True
+P0095,Javier Reyes,UP_MEX,Panteras UP México,Pívot,9,10.5,6.6,2.9,21.7,21.1,True
+P0096,Alejandro García,UP_MEX,Panteras UP México,Base,7,6.9,2.4,0.6,11.3,14.8,False
+P0097,Javier López,UP_MEX,Panteras UP México,Escolta,34,7.0,1.6,0.6,16.7,12.3,False
+P0098,Santiago Morales,UP_MEX,Panteras UP México,Alero,11,5.0,3.9,0.6,14.1,10.4,False
+P0099,Santiago García,UP_MEX,Panteras UP México,Ala-Pívot,3,4.1,3.4,1.2,18.0,13.4,False
+P0100,Diego Cruz,UP_MEX,Panteras UP México,Pívot,1,3.8,1.7,1.0,11.1,10.4,False
+P0101,Rodrigo López,UP_GDL,Panteras UP Guadalajara,Base,13,18.6,6.8,5.5,33.3,29.7,True
+P0102,Fernando Sánchez,UP_GDL,Panteras UP Guadalajara,Escolta,33,15.6,5.6,5.3,31.9,24.0,True
+P0103,Luis Morales,UP_GDL,Panteras UP Guadalajara,Alero,11,13.3,6.5,3.1,20.6,20.6,True
+P0104,Mauricio Cruz,UP_GDL,Panteras UP Guadalajara,Ala-Pívot,34,12.0,6.5,3.6,27.2,19.1,True
+P0105,Fernando Cruz,UP_GDL,Panteras UP Guadalajara,Pívot,21,9.3,6.0,3.3,26.7,17.0,True
+P0106,Mateo López,UP_GDL,Panteras UP Guadalajara,Base,33,3.1,3.7,1.6,17.0,14.6,False
+P0107,Sebastián Rodríguez,UP_GDL,Panteras UP Guadalajara,Escolta,7,5.3,3.0,1.8,13.4,13.8,False
+P0108,Santiago Pérez,UP_GDL,Panteras UP Guadalajara,Alero,4,2.9,2.4,1.6,10.0,11.2,False
+P0109,Alejandro Díaz,UP_GDL,Panteras UP Guadalajara,Ala-Pívot,1,3.7,1.7,0.8,11.7,15.4,False
+P0110,Alejandro Hernández,UP_GDL,Panteras UP Guadalajara,Pívot,10,4.8,1.6,0.6,14.7,12.3,False
+P0111,Mauricio Jiménez,UNAM,Pumas UNAM,Base,7,22.3,7.8,5.8,30.2,29.5,True
+P0112,Mateo Sánchez,UNAM,Pumas UNAM,Escolta,7,17.7,9.2,5.2,30.6,26.2,True
+P0113,Gabriel Reyes,UNAM,Pumas UNAM,Alero,1,9.6,6.1,2.3,25.4,17.6,True
+P0114,Rodrigo Ramírez,UNAM,Pumas UNAM,Ala-Pívot,33,12.5,6.7,3.7,26.8,17.1,True
+P0115,Sebastián Vázquez,UNAM,Pumas UNAM,Pívot,1,9.0,6.1,2.7,23.9,16.2,True
+P0116,Daniel Sánchez,UNAM,Pumas UNAM,Base,23,3.4,1.1,1.8,9.7,13.3,False
+P0117,Diego Ramírez,UNAM,Pumas UNAM,Escolta,34,2.2,3.0,1.0,16.9,15.3,False
+P0118,Diego Martínez,UNAM,Pumas UNAM,Alero,0,3.8,3.7,2.0,16.1,15.1,False
+P0119,Alejandro Cruz,UNAM,Pumas UNAM,Ala-Pívot,21,3.4,2.7,0.6,8.0,16.0,False
+P0120,Emiliano Reyes,UNAM,Pumas UNAM,Pívot,24,3.8,3.2,1.7,16.4,16.0,False
+P0121,Gabriel Morales,UAMN,Leones Anáhuac México Norte,Base,7,17.5,4.7,4.4,29.0,24.2,True
+P0122,Luis Díaz,UAMN,Leones Anáhuac México Norte,Escolta,11,18.5,8.4,5.0,30.5,29.2,True
+P0123,Mauricio Martínez,UAMN,Leones Anáhuac México Norte,Alero,21,9.9,3.1,3.6,25.6,20.6,True
+P0124,Mateo Vázquez,UAMN,Leones Anáhuac México Norte,Ala-Pívot,24,8.7,6.8,3.3,25.1,19.7,True
+P0125,Bruno Ramírez,UAMN,Leones Anáhuac México Norte,Pívot,0,13.7,5.6,3.2,28.9,20.5,True
+P0126,Santiago Sánchez,UAMN,Leones Anáhuac México Norte,Base,23,4.4,3.1,1.1,9.5,13.6,False
+P0127,Carlos Ramírez,UAMN,Leones Anáhuac México Norte,Escolta,21,7.1,3.8,1.0,12.8,11.3,False
+P0128,Mateo Pérez,UAMN,Leones Anáhuac México Norte,Alero,11,7.5,3.9,1.5,15.8,14.3,False
+P0129,Luis Reyes,UAMN,Leones Anáhuac México Norte,Ala-Pívot,44,5.3,1.2,1.2,14.4,14.1,False
+P0130,David Pérez,UAMN,Leones Anáhuac México Norte,Pívot,21,4.1,3.8,0.8,12.5,14.1,False
+P0131,Fernando Jiménez,UAQ,Leones Anáhuac Querétaro,Base,1,21.3,7.7,4.0,29.2,29.1,True
+P0132,Javier Gómez,UAQ,Leones Anáhuac Querétaro,Escolta,10,20.5,5.4,5.5,31.6,29.3,True
+P0133,Bruno Flores,UAQ,Leones Anáhuac Querétaro,Alero,23,13.5,3.8,1.8,27.0,19.7,True
+P0134,Emiliano Pérez,UAQ,Leones Anáhuac Querétaro,Ala-Pívot,9,12.7,6.8,3.7,28.6,19.2,True
+P0135,Gabriel Morales,UAQ,Leones Anáhuac Querétaro,Pívot,34,11.4,4.8,2.2,25.2,17.7,True
+P0136,Daniel García,UAQ,Leones Anáhuac Querétaro,Base,11,7.1,2.7,1.4,10.9,10.3,False
+P0137,Santiago Flores,UAQ,Leones Anáhuac Querétaro,Escolta,7,2.2,2.3,0.6,13.7,15.3,False
+P0138,Bruno López,UAQ,Leones Anáhuac Querétaro,Alero,33,6.9,3.0,0.8,16.5,15.3,False
+P0139,Iván Torres,UAQ,Leones Anáhuac Querétaro,Ala-Pívot,34,3.1,3.2,0.9,15.8,16.0,False
+P0140,Carlos Díaz,UAQ,Leones Anáhuac Querétaro,Pívot,11,2.2,3.7,1.4,17.7,12.8,False
+P0141,Fernando García,UV,Halcones UV,Base,4,22.5,4.8,4.2,28.5,31.8,True
+P0142,Luis Gómez,UV,Halcones UV,Escolta,21,22.3,8.8,6.3,28.7,27.1,True
+P0143,Javier Reyes,UV,Halcones UV,Alero,33,8.9,3.9,2.4,24.2,17.6,True
+P0144,Mateo Rodríguez,UV,Halcones UV,Ala-Pívot,7,9.1,3.8,2.2,28.8,20.6,True
+P0145,Daniel González,UV,Halcones UV,Pívot,44,14.3,5.0,2.5,27.2,18.0,True
+P0146,Gabriel Reyes,UV,Halcones UV,Base,44,3.6,1.7,0.7,9.8,12.1,False
+P0147,Javier López,UV,Halcones UV,Escolta,0,5.7,1.2,0.8,15.9,10.9,False
+P0148,Rodrigo Pérez,UV,Halcones UV,Alero,7,3.9,3.6,0.7,7.9,12.9,False
+P0149,Daniel Hernández,UV,Halcones UV,Ala-Pívot,13,3.7,2.7,1.7,8.5,13.5,False
+P0150,Fernando Martínez,UV,Halcones UV,Pívot,4,4.8,1.4,1.4,10.0,12.9,False
+P0151,Emiliano Reyes,INTER,Halcones U. Interamericana,Base,1,16.2,6.8,4.1,34.6,24.5,True
+P0152,Diego Jiménez,INTER,Halcones U. Interamericana,Escolta,44,19.0,6.8,5.5,32.6,29.3,True
+P0153,Gabriel Torres,INTER,Halcones U. Interamericana,Alero,24,13.2,6.9,2.6,24.8,21.0,True
+P0154,David Vázquez,INTER,Halcones U. Interamericana,Ala-Pívot,34,14.4,7.0,2.7,21.8,18.9,True
+P0155,Javier Jiménez,INTER,Halcones U. Interamericana,Pívot,4,12.9,5.2,3.0,27.5,18.2,True
+P0156,Mauricio Díaz,INTER,Halcones U. Interamericana,Base,3,6.7,2.2,1.0,12.0,14.6,False
+P0157,Iván Rodríguez,INTER,Halcones U. Interamericana,Escolta,44,2.7,1.6,1.9,8.9,13.4,False
+P0158,Luis González,INTER,Halcones U. Interamericana,Alero,34,5.2,2.5,1.5,9.5,13.3,False
+P0159,Santiago Ramírez,INTER,Halcones U. Interamericana,Ala-Pívot,33,4.0,3.0,0.7,13.3,11.1,False
+P0160,Fernando Flores,INTER,Halcones U. Interamericana,Pívot,44,3.5,1.7,0.8,16.1,11.7,False
+P0161,Luis Ramírez,CETYS,Zorros CETYS Universidad,Base,34,23.2,9.3,5.0,29.1,27.0,True
+P0162,Carlos Cruz,CETYS,Zorros CETYS Universidad,Escolta,24,22.1,6.3,3.3,32.5,30.8,True
+P0163,Gabriel Jiménez,CETYS,Zorros CETYS Universidad,Alero,34,13.3,3.8,3.4,22.0,17.3,True
+P0164,Diego Reyes,CETYS,Zorros CETYS Universidad,Ala-Pívot,13,13.7,4.1,2.4,20.0,21.2,True
+P0165,Javier Gómez,CETYS,Zorros CETYS Universidad,Pívot,9,13.3,5.8,3.6,21.4,18.7,True
+P0166,Daniel Díaz,CETYS,Zorros CETYS Universidad,Base,10,3.9,1.3,1.2,17.1,10.2,False
+P0167,Mauricio Flores,CETYS,Zorros CETYS Universidad,Escolta,34,3.6,1.6,0.9,17.0,12.8,False
+P0168,Sebastián Sánchez,CETYS,Zorros CETYS Universidad,Alero,21,4.6,3.3,0.7,12.4,12.6,False
+P0169,Iván Sánchez,CETYS,Zorros CETYS Universidad,Ala-Pívot,34,5.3,4.0,1.7,11.4,15.0,False
+P0170,Fernando García,CETYS,Zorros CETYS Universidad,Pívot,9,2.9,1.1,0.8,10.7,13.1,False
+P0171,Javier Morales,ITESM_SF,Borregos Tec Santa Fe,Base,10,20.6,9.1,4.8,32.0,24.4,True
+P0172,Diego Jiménez,ITESM_SF,Borregos Tec Santa Fe,Escolta,0,15.8,7.3,4.5,34.7,25.3,True
+P0173,Diego Torres,ITESM_SF,Borregos Tec Santa Fe,Alero,21,8.6,5.0,2.4,20.4,20.3,True
+P0174,Bruno López,ITESM_SF,Borregos Tec Santa Fe,Ala-Pívot,34,9.2,5.7,2.5,21.6,18.3,True
+P0175,Mauricio López,ITESM_SF,Borregos Tec Santa Fe,Pívot,13,13.3,4.8,3.6,21.1,20.6,True
+P0176,Mauricio Hernández,ITESM_SF,Borregos Tec Santa Fe,Base,24,3.3,3.0,1.3,17.2,12.3,False
+P0177,Diego Vázquez,ITESM_SF,Borregos Tec Santa Fe,Escolta,34,2.4,1.1,1.7,12.8,14.7,False
+P0178,Diego Martínez,ITESM_SF,Borregos Tec Santa Fe,Alero,11,3.3,2.0,0.5,17.6,14.0,False
+P0179,David Flores,ITESM_SF,Borregos Tec Santa Fe,Ala-Pívot,21,7.1,1.8,1.4,14.5,11.9,False
+P0180,Iván Martínez,ITESM_SF,Borregos Tec Santa Fe,Pívot,34,6.7,3.8,1.8,15.1,11.7,False

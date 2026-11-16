@@ -1,0 +1,193 @@
+"""
+matplotlib_charts.py
+Visualizaciones estáticas de alta calidad generadas con Matplotlib y Seaborn
+para exponer los resultados, diagnósticos y validación de los modelos predictivos:
+1. Coeficientes e importancia de variables del modelo interpretable (Odds Ratios).
+2. Curva de calibración probabilística (Reliability Diagram) y Curva ROC.
+3. Distribución estocástica de posiciones finales de la simulación Monte Carlo
+   (con demarcación de 'Ocho Grandes' y Zona de Descenso).
+"""
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as ticker
+import numpy as np
+import pandas as pd
+from sklearn.calibration import calibration_curve
+from sklearn.metrics import roc_curve, auc
+
+# Configuración de estilo sobrio y profesional para publicación académica
+plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
+plt.rcParams.update({
+    "font.family": "sans-serif",
+    "font.size": 10,
+    "axes.titlesize": 12,
+    "axes.labelsize": 10,
+    "axes.edgecolor": "#CBD5E1",
+    "grid.color": "#E2E8F0",
+    "grid.linestyle": "--",
+    "grid.alpha": 0.7
+})
+
+
+def plot_model_coefficients(predictor):
+    """
+    Exhibe los coeficientes estandarizados de la Regresión Logística (Log-Odds)
+    y su equivalente en Odds Ratio (e^β).
+    Permite interpretar directamente qué variables explican la victoria.
+    """
+    summary_df = predictor.get_coefficients_summary()
+    if summary_df.empty:
+        fig, ax = plt.subplots(figsize=(7, 4))
+        ax.text(0.5, 0.5, "Modelo no entrenado", ha="center", va="center")
+        return fig
+        
+    summary_df = summary_df.sort_values(by="Coeficiente (Log-Odds)", ascending=True)
+    
+    fig, ax = plt.subplots(figsize=(8.5, 4.2), dpi=120)
+    
+    y_pos = np.arange(len(summary_df))
+    coefs = summary_df["Coeficiente (Log-Odds)"].values
+    odds = summary_df["Odds Ratio (e^β)"].values
+    labels = summary_df["Variable"].values
+    
+    colors = ["#2563EB" if c >= 0 else "#DC2626" for c in coefs]
+    
+    bars = ax.barh(y_pos, coefs, color=colors, alpha=0.85, height=0.55, edgecolor="none")
+    
+    # Línea vertical neutra en 0
+    ax.axvline(0, color="#64748B", linestyle="-", linewidth=1.2, alpha=0.8)
+    
+    # Etiquetas con los valores de Odds Ratio
+    for idx, (bar, odd, coef) in enumerate(zip(bars, odds, coefs)):
+        x_offset = 0.03 if coef >= 0 else -0.03
+        ha = "left" if coef >= 0 else "right"
+        ax.text(
+            bar.get_width() + x_offset,
+            bar.get_y() + bar.get_height() / 2,
+            f"OR: {odd:.2f} (β={coef:+.2f})",
+            va="center",
+            ha=ha,
+            fontsize=8.5,
+            fontweight="bold",
+            color="#1E293B"
+        )
+        
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(labels, fontweight="medium")
+    ax.set_xlabel("Impacto en Log-Odds de Victoria Local (Estandarizado)", fontweight="bold")
+    ax.set_title("Explicabilidad del Modelo: Coeficientes e Impacto de Factores (Odds Ratio)", pad=12, fontweight="bold")
+    
+    # Leyenda indicativa
+    max_c = max(abs(coefs.min()), abs(coefs.max()))
+    ax.set_xlim(-max_c * 1.35, max_c * 1.35)
+    
+    plt.tight_layout()
+    return fig
+
+
+def plot_model_calibration_and_roc(predictor):
+    """
+    Genera dos paneles diagnósticos para evaluar la calidad predictiva:
+    1. Curva de Calibración (Reliability Diagram) para contrastar probabilidad predicha vs empírica.
+    2. Curva ROC con valor AUC para verificar la capacidad discriminante.
+    """
+    if not predictor.is_trained:
+        fig, ax = plt.subplots(figsize=(8, 4))
+        ax.text(0.5, 0.5, "Modelo no entrenado", ha="center", va="center")
+        return fig
+        
+    y_true = predictor.last_y
+    y_prob = predictor.last_y_prob
+    
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.2), dpi=120)
+    
+    # Panel 1: Curva de Calibración
+    prob_true, prob_pred = calibration_curve(y_true, y_prob, n_bins=6, strategy="quantile")
+    
+    ax1.plot([0, 1], [0, 1], linestyle="--", color="#94A3B8", label="Perfectamente calibrado")
+    ax1.plot(prob_pred, prob_true, marker="o", color="#2563EB", linewidth=2.2, markersize=6, label="Regresión Logística ABE")
+    
+    ax1.set_xlim(0, 1)
+    ax1.set_ylim(0, 1)
+    ax1.set_xlabel("Probabilidad Predicha de Victoria", fontweight="bold")
+    ax1.set_ylabel("Frecuencia Observada (Real)", fontweight="bold")
+    ax1.set_title(f"Curva de Calibración (Brier Score: {predictor.metrics.get('brier_score', 0):.3f})", pad=10, fontweight="bold")
+    ax1.legend(loc="upper left", frameon=True, fontsize=8.5)
+    
+    # Panel 2: Curva ROC
+    fpr, tpr, _ = roc_curve(y_true, y_prob)
+    roc_auc = auc(fpr, tpr)
+    
+    ax2.plot([0, 1], [0, 1], linestyle="--", color="#94A3B8", label="Azar (AUC = 0.50)")
+    ax2.plot(fpr, tpr, color="#059669", linewidth=2.2, label=f"Modelo ABE (AUC = {roc_auc:.3f})")
+    ax2.fill_between(fpr, tpr, alpha=0.12, color="#059669")
+    
+    ax2.set_xlim(0, 1)
+    ax2.set_ylim(0, 1)
+    ax2.set_xlabel("Tasa de Falsos Positivos (1 - Especificidad)", fontweight="bold")
+    ax2.set_ylabel("Tasa de Verdaderos Positivos (Sensibilidad)", fontweight="bold")
+    ax2.set_title(f"Curva ROC (Exactitud: {predictor.metrics.get('accuracy', 0)*100:.1f}%)", pad=10, fontweight="bold")
+    ax2.legend(loc="lower right", frameon=True, fontsize=8.5)
+    
+    plt.tight_layout()
+    return fig
+
+
+def plot_monte_carlo_distribution(sim_positions, team_name, team_id, primary_color="#2563EB"):
+    """
+    Histograma de frecuencias y distribución probabilística de la posición final estimada
+    del equipo seleccionado tras N simulaciones de temporada.
+    Demarca con franjas de color los umbrales críticos de la Liga ABE:
+    - Puestos 1 a 8: 'Ocho Grandes' (Playoffs / Campeonato Nacional).
+    - Puestos 9 a 16: Permanencia asegurada en División I.
+    - Puestos 17 y 18: Zona de Descenso a División II.
+    """
+    positions = sim_positions.get(team_id, None)
+    if positions is None or len(positions) == 0:
+        fig, ax = plt.subplots(figsize=(8, 4))
+        ax.text(0.5, 0.5, "Sin datos de simulación", ha="center", va="center")
+        return fig
+        
+    fig, ax = plt.subplots(figsize=(9, 4.4), dpi=120)
+    
+    # Zonas de la Liga ABE
+    # Ocho Grandes: [0.5, 8.5]
+    ax.axvspan(0.5, 8.5, color="#22C55E", alpha=0.15, label="Clasificación 'Ocho Grandes' (1º - 8º)")
+    # Permanencia: [8.5, 16.5]
+    ax.axvspan(8.5, 16.5, color="#F59E0B", alpha=0.12, label="Permanencia División I (9º - 16º)")
+    # Descenso: [16.5, 18.5]
+    ax.axvspan(16.5, 18.5, color="#EF4444", alpha=0.20, label="Zona de Descenso a Div. II (17º - 18º)")
+    
+    # Conteo por posición (1 a 18)
+    bins = np.arange(0.5, 19.5, 1)
+    counts, edges, patches = ax.hist(
+        positions,
+        bins=bins,
+        color=primary_color if primary_color.startswith("#") else "#2563EB",
+        alpha=0.8,
+        rwidth=0.8,
+        edgecolor="#1E293B",
+        density=True
+    )
+    
+    # Estadísticas clave
+    mean_val = np.mean(positions)
+    median_val = np.median(positions)
+    p05 = np.percentile(positions, 5)
+    p95 = np.percentile(positions, 95)
+    
+    # Línea de media esperada
+    ax.axvline(mean_val, color="#0F172A", linestyle="-", linewidth=2.0, label=f"Media Esperada: {mean_val:.1f}º")
+    ax.axvline(p05, color="#64748B", linestyle=":", linewidth=1.5)
+    ax.axvline(p95, color="#64748B", linestyle=":", linewidth=1.5, label=f"Intervalo 90% [{p05:.0f}º, {p95:.0f}º]")
+    
+    ax.set_xlim(0.5, 18.5)
+    ax.set_xticks(range(1, 19))
+    ax.set_xlabel("Posición Final en Tabla Regular", fontweight="bold")
+    ax.set_ylabel("Densidad de Probabilidad", fontweight="bold")
+    ax.set_title(f"Distribución Monte Carlo de Posición Final: {team_name} (N={len(positions)} simulaciones)", pad=12, fontweight="bold")
+    
+    ax.legend(loc="upper right", frameon=True, fontsize=8.5)
+    
+    plt.tight_layout()
+    return fig
