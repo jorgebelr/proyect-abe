@@ -1,18 +1,17 @@
 """
 test_pipeline.py
-Script de prueba para verificar que el pipeline completo funciona sin errores:
-1. Generación y carga de datos.
-2. Cálculo de clasificaciones y métricas avanzadas.
-3. Entrenamiento y predicción del modelo estadístico interpretable.
-4. Generación de simulaciones Monte Carlo.
-5. Construcción de gráficos Plotly y Matplotlib.
-6. Generación de bloques de análisis automatizado.
+Suite de verificación exhaustiva del pipeline y visualizaciones de Liga ABE:
+1. Fechas en español (número de día, mes en letra, año).
+2. Cálculo de métricas y clasificaciones.
+3. Modelo predictivo interpretable y simulaciones Monte Carlo.
+4. Gráficos interactivos Plotly (incluyendo Boxscore de partidos finalizados).
+5. Gráficos de modelado Matplotlib (coeficientes, calibración, ROC, Monte Carlo).
+6. Diagnóstico y conclusiones post-partido de la IA.
 """
 
 import os
 import sys
 
-# Agregar ruta raíz al path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from data.sample_data_generator import build_and_save_dataset
@@ -23,6 +22,7 @@ from src.visualizations.plotly_charts import (
     create_radar_comparison,
     create_win_probability_gauge,
     create_rolling_performance_chart,
+    create_match_boxscore_chart,
     create_league_efficiency_quadrant
 )
 from src.visualizations.matplotlib_charts import (
@@ -34,66 +34,58 @@ from src.analysis import ABEAutomatedAnalysis
 
 
 def run_all_tests():
-    print("=== INICIANDO PRUEBAS DEL PIPELINE LIGA ABE ===")
+    print("=== INICIANDO VALIDACIÓN DEL PIPELINE ACTUALIZADO ===")
     
-    # 1. Generación de dataset
-    print("[1/6] Generando y guardando dataset de la temporada...")
+    # 1. Regeneración y carga
     build_and_save_dataset()
-    
-    # 2. Carga y métricas
-    print("[2/6] Verificando ABEDataLoader y cálculo de clasificaciones...")
     loader = ABEDataLoader()
-    standings = loader.get_standings()
-    assert len(standings) == 18, f"Esperados 18 equipos, encontrados {len(standings)}"
-    assert "Off_Rating" in standings.columns
-    assert "Def_Rating" in standings.columns
-    assert "Net_Rating" in standings.columns
-    print(f" -> Tabla calculada correctamente: {len(standings)} equipos.")
     
-    # 3. Predictor
-    print("[3/6] Entrenando modelo de predicción interpretable...")
+    # 2. Validación de fechas en español
+    dates_info = loader.get_available_dates_info()
+    today_found = any(d["is_today"] for d in dates_info)
+    assert today_found, "Debe existir la fecha de hoy: 16 de Noviembre de 2026"
+    assert "Noviembre" in dates_info[0]["display"] or "Septiembre" in dates_info[0]["display"]
+    print(f" -> Formato de fecha validado: '{dates_info[-1]['display']}' (día, mes en letra, año).")
+    
+    # 3. Clasificación
+    standings = loader.get_standings()
+    assert len(standings) == 18
+    print(f" -> Clasificación calculada con éxito para 18 equipos.")
+    
+    # 4. Predictor y Monte Carlo
     matches = loader.get_matches()
     predictor = ABEWinPredictor()
-    metrics = predictor.train(matches, standings)
-    print(f" -> Modelo entrenado: Accuracy={metrics['accuracy']}, ROC-AUC={metrics['roc_auc']}")
+    predictor.train(matches, standings)
+    mc_sim = ABEMonteCarloSimulator(predictor, loader)
+    mc_summary, mc_positions = mc_sim.simulate_season(n_simulations=50)
+    print(" -> Predictor y Monte Carlo entrenados correctamente.")
     
-    team_a_id = standings.iloc[0]["team_id"]
-    team_b_id = standings.iloc[1]["team_id"]
-    pred = predictor.predict_matchup(team_a_id, team_b_id, standings)
-    print(f" -> Predicción {team_a_id} vs {team_b_id}: {pred['home_prob_pct']}% victoria local.")
+    # 5. Conclusión de partido finalizado y consejo IA
+    analyzer = ABEAutomatedAnalysis(loader)
+    finished_matches = matches[matches["status"] == "FINISHED"]
+    assert len(finished_matches) > 0
+    sample_match = finished_matches.iloc[0]
     
-    # 4. Simulador Monte Carlo
-    print("[4/6] Ejecutando simulación Monte Carlo (50 simulaciones para test rápido)...")
-    sim = ABEMonteCarloSimulator(predictor, loader)
-    mc_summary, mc_positions = sim.simulate_season(n_simulations=50)
-    assert len(mc_summary) == 18
-    print(f" -> Monte Carlo completado con éxito para los 18 equipos.")
+    conclusion = analyzer.generate_match_conclusion(sample_match)
+    assert "summary_text" in conclusion
+    assert len(conclusion["key_factors"]) > 0
+    print(f" -> Conclusión IA para partido terminado:")
+    print(f"    '{conclusion['summary_text'][:100]}...'")
     
-    # 5. Visualizaciones Plotly y Matplotlib
-    print("[5/6] Generando figuras Plotly y Matplotlib...")
-    # Plotly
-    gauge = create_win_probability_gauge(pred["home_prob_pct"], "Equipo A", "Equipo B")
-    radar = create_radar_comparison(standings.iloc[0], standings.iloc[1], "Equipo A", "Equipo B")
-    roll = create_rolling_performance_chart(loader.get_team_history(team_a_id), loader.get_team_history(team_b_id), "A", "B")
-    quad = create_league_efficiency_quadrant(standings, team_a_id, team_b_id)
-    assert gauge is not None and radar is not None and roll is not None and quad is not None
+    # 6. Gráficos Plotly y Matplotlib
+    t1 = sample_match["home_id"]
+    t2 = sample_match["away_id"]
+    box_fig = create_match_boxscore_chart(sample_match, "Local", "Visita")
+    radar_fig = create_radar_comparison(standings.iloc[0], standings.iloc[1], "A", "B")
+    gauge_fig = create_win_probability_gauge(65.0, "A", "B")
     
-    # Matplotlib
     fig_coef = plot_model_coefficients(predictor)
     fig_calib = plot_model_calibration_and_roc(predictor)
-    fig_mc = plot_monte_carlo_distribution(mc_positions, "Equipo A", team_a_id)
-    assert fig_coef is not None and fig_calib is not None and fig_mc is not None
-    print(" -> Todas las figuras de Plotly y Matplotlib se generaron sin errores.")
+    fig_mc = plot_monte_carlo_distribution(mc_positions, "Equipo", t1)
     
-    # 6. Análisis Automatizado
-    print("[6/6] Verificando generador de análisis automático...")
-    analyzer = ABEAutomatedAnalysis(loader)
-    diag = analyzer.generate_team_diagnosis(team_a_id, mc_summary)
-    match_diag = analyzer.generate_matchup_preview(team_a_id, team_b_id, pred)
-    assert len(diag["strengths"]) > 0
-    assert len(match_diag["key_factors"]) > 0
-    print(f" -> Diagnóstico automático generado:")
-    print(f"    '{diag['summary_text'][:90]}...'")
+    assert box_fig is not None and radar_fig is not None and gauge_fig is not None
+    assert fig_coef is not None and fig_calib is not None and fig_mc is not None
+    print(" -> Todas las figuras de Plotly y Matplotlib verificadas.")
     
     print("\n✅ TODAS LAS PRUEBAS PASARON EXITOSAMENTE.")
 

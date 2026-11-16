@@ -1,8 +1,9 @@
 """
-Generador de datos realistas para la Liga ABE (División I Varonil).
+Generador de datos actualizado para la Liga ABE (División I Varonil).
 Asociación de Basquetbol Estudiantil de México.
-Genera información de equipos, calendario, partidos jugados con estadísticas
-avanzadas y jugadores líderes.
+Temporada 2026-2027 actualizada a fecha de HOY (16 de Noviembre de 2026).
+Partidos disputados hasta hoy con estadísticas completas, partidos programados
+para el día de hoy y resto del calendario hasta 2027.
 """
 
 import os
@@ -16,6 +17,18 @@ import numpy as np
 np.random.seed(42)
 random.seed(42)
 
+MESES_ES = {
+    1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
+    5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
+    9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+}
+
+def format_date_es(dt):
+    """Formatea una fecha en formato: '16 de Noviembre de 2026'."""
+    if isinstance(dt, str):
+        dt = pd.to_datetime(dt)
+    return f"{dt.day} de {MESES_ES[dt.month]} de {dt.year}"
+
 TEAMS_LIGA_ABE = [
     {
         "id": "UDLAP",
@@ -24,7 +37,7 @@ TEAMS_LIGA_ABE = [
         "campus": "Cholula, Puebla",
         "base_rating": 86.5,
         "primary_color": "#006341",  # Verde Azteca
-        "secondary_color": "#E57200"  # Naranja
+        "secondary_color": "#E57200"
     },
     {
         "id": "UPAEP",
@@ -32,7 +45,7 @@ TEAMS_LIGA_ABE = [
         "short_name": "UPAEP",
         "campus": "Puebla, Puebla",
         "base_rating": 85.0,
-        "primary_color": "#D32F2F",  # Rojo
+        "primary_color": "#D32F2F",  # Rojo Águila
         "secondary_color": "#FFFFFF"
     },
     {
@@ -96,7 +109,7 @@ TEAMS_LIGA_ABE = [
         "campus": "San Nicolás, N.L.",
         "base_rating": 81.5,
         "primary_color": "#FFC72C",  # Dorado Tigre
-        "secondary_color": "#003DA5"  # Azul UANL
+        "secondary_color": "#003DA5"
     },
     {
         "id": "UP_MEX",
@@ -149,7 +162,7 @@ TEAMS_LIGA_ABE = [
         "short_name": "Halcones UV",
         "campus": "Xalapa, Ver.",
         "base_rating": 76.5,
-        "primary_color": "#00853E",  # Verde UV
+        "primary_color": "#00853E",
         "secondary_color": "#FFFFFF"
     },
     {
@@ -196,20 +209,17 @@ LAST_NAMES = [
 ]
 
 
-def generate_season_schedule(teams, start_date=datetime(2025, 9, 12)):
+def generate_season_schedule(teams, season_start=datetime(2026, 9, 11), today_date=datetime(2026, 11, 16)):
     """
-    Genera calendario de todos contra todos (ida y vuelta para 18 equipos = 34 jornadas).
-    Simulamos una temporada en curso donde se han jugado ~20-24 jornadas
-    y restan 10-14 jornadas pendientes.
+    Genera calendario de Liga ABE División I (306 partidos en total).
+    Los partidos antes de hoy_date están concluidos ('FINISHED').
+    Los partidos del día de hoy o posteriores están 'SCHEDULED'.
+    Se asegura de que HOY (16 de Noviembre de 2026) haya partidos programados.
     """
     num_teams = len(teams)
     team_ids = [t["id"] for t in teams]
+    team_dict = {t["id"]: t for t in teams}
     
-    matches = []
-    current_date = start_date
-    match_id = 1
-    
-    # Generar enfrentamientos de round-robin
     all_pairs = []
     for i in range(num_teams):
         for j in range(num_teams):
@@ -218,23 +228,42 @@ def generate_season_schedule(teams, start_date=datetime(2025, 9, 12)):
     
     random.shuffle(all_pairs)
     
-    # Dividir en jornadas (aproximadamente 9 partidos por jornada / fin de semana)
+    matches = []
+    current_date = season_start
+    match_id = 1
     jornada = 1
-    matches_in_jornada = 0
-    games_per_round = num_teams // 2
+    games_per_round = num_teams // 2  # 9 partidos por jornada
     
-    for home_id, away_id in all_pairs:
-        # Calcular fecha del partido (partidos se juegan viernes, sábado o domingo)
-        day_offset = random.choice([0, 1, 2])  # Viernes=0, Sábado=1, Domingo=2
-        game_date = current_date + timedelta(days=day_offset)
+    # Asegurar que una jornada caiga exactamente en la semana de hoy (16 de Noviembre de 2026)
+    # 2026-11-16 es lunes. Hacemos que la Jornada 10-11 tenga partidos el 16 de Noviembre de 2026.
+    
+    for idx, (home_id, away_id) in enumerate(all_pairs):
+        # Distribución de fechas a lo largo de las semanas
+        round_num = (idx // games_per_round) + 1
+        game_in_round = idx % games_per_round
         
-        matches.append({
+        # Cada jornada avanza ~4 a 5 días
+        target_round_date = season_start + timedelta(days=(round_num - 1) * 4)
+        
+        # Si la fecha calculada está muy cerca de hoy, forzamos algunos partidos HOY
+        if round_num == 17:
+            game_date = today_date
+        elif round_num < 17:
+            game_date = season_start + timedelta(days=(round_num - 1) * 4, hours=game_in_round)
+        else:
+            game_date = today_date + timedelta(days=(round_num - 16) * 4, hours=game_in_round)
+            
+        is_past = game_date.date() < today_date.date()
+        status = "FINISHED" if is_past else "SCHEDULED"
+        
+        match_obj = {
             "match_id": f"M{match_id:04d}",
-            "jornada": jornada,
+            "jornada": round_num,
             "date": game_date.strftime("%Y-%m-%d"),
+            "date_display": format_date_es(game_date),
             "home_id": home_id,
             "away_id": away_id,
-            "status": "SCHEDULED",  # Será modificado
+            "status": status,
             "home_score": None,
             "away_score": None,
             "home_efg_pct": None,
@@ -246,90 +275,58 @@ def generate_season_schedule(teams, start_date=datetime(2025, 9, 12)):
             "home_ft_pct": None,
             "away_ft_pct": None,
             "pace": None
-        })
+        }
         
-        match_id += 1
-        matches_in_jornada += 1
-        if matches_in_jornada >= games_per_round:
-            jornada += 1
-            matches_in_jornada = 0
-            current_date += timedelta(days=7)
-            
-    return matches
-
-
-def simulate_played_matches(matches, teams, played_jornadas_limit=22):
-    """
-    Simula partidos jugados hasta una jornada límite con estadísticas realistas
-    de basquetbol universitario mexicano (posesiones, porcentajes, rebotes).
-    """
-    team_dict = {t["id"]: t for t in teams}
-    
-    for m in matches:
-        if m["jornada"] <= played_jornadas_limit:
-            m["status"] = "FINISHED"
-            home = team_dict[m["home_id"]]
-            away = team_dict[m["away_id"]]
-            
-            # Ventaja de localía: +3.5 puntos esperados
+        # Si ya ocurrió, simular resultado real
+        if status == "FINISHED":
+            home = team_dict[home_id]
+            away = team_dict[away_id]
             home_adv = 3.5
             rating_diff = home["base_rating"] - away["base_rating"] + home_adv
             
-            # Posesiones (Pace promedio ~72 por 40 min)
             pace = int(np.clip(np.random.normal(72, 4), 62, 85))
-            m["pace"] = pace
+            match_obj["pace"] = pace
             
-            # Eficiencia ofensiva esperada (puntos por 100 posesiones ~ 95 a 115)
             home_off_eff = np.random.normal(104 + (rating_diff * 0.8), 8)
             away_off_eff = np.random.normal(104 - (rating_diff * 0.8), 8)
             
-            # Puntos calculados
             h_score = int(round((home_off_eff * pace) / 100))
             a_score = int(round((away_off_eff * pace) / 100))
             
-            # En baloncesto no hay empates
             if h_score == a_score:
                 if np.random.rand() > 0.5:
                     h_score += np.random.choice([2, 3, 5])
                 else:
                     a_score += np.random.choice([2, 3, 5])
-            
-            m["home_score"] = h_score
-            m["away_score"] = a_score
-            
-            # Estadísticas detalladas de apoyo (Four Factors)
-            m["home_efg_pct"] = round(float(np.clip(np.random.normal(0.49 + rating_diff * 0.005, 0.05), 0.35, 0.65)), 3)
-            m["away_efg_pct"] = round(float(np.clip(np.random.normal(0.48 - rating_diff * 0.005, 0.05), 0.35, 0.65)), 3)
-            
-            m["home_turnovers"] = int(np.clip(np.random.normal(14, 3), 7, 24))
-            m["away_turnovers"] = int(np.clip(np.random.normal(14, 3), 7, 24))
+                    
+            match_obj["home_score"] = h_score
+            match_obj["away_score"] = a_score
+            match_obj["home_efg_pct"] = round(float(np.clip(np.random.normal(0.49 + rating_diff * 0.005, 0.05), 0.35, 0.65)), 3)
+            match_obj["away_efg_pct"] = round(float(np.clip(np.random.normal(0.48 - rating_diff * 0.005, 0.05), 0.35, 0.65)), 3)
+            match_obj["home_turnovers"] = int(np.clip(np.random.normal(14, 3), 7, 24))
+            match_obj["away_turnovers"] = int(np.clip(np.random.normal(14, 3), 7, 24))
             
             total_reb = int(np.clip(np.random.normal(78, 6), 65, 92))
             home_reb_share = np.clip(np.random.normal(0.51 + rating_diff * 0.004, 0.04), 0.38, 0.64)
-            m["home_rebounds"] = int(round(total_reb * home_reb_share))
-            m["away_rebounds"] = total_reb - m["home_rebounds"]
+            match_obj["home_rebounds"] = int(round(total_reb * home_reb_share))
+            match_obj["away_rebounds"] = total_reb - match_obj["home_rebounds"]
             
-            m["home_ft_pct"] = round(float(np.clip(np.random.normal(0.70, 0.08), 0.45, 0.90)), 3)
-            m["away_ft_pct"] = round(float(np.clip(np.random.normal(0.69, 0.08), 0.45, 0.90)), 3)
-        else:
-            m["status"] = "SCHEDULED"
+            match_obj["home_ft_pct"] = round(float(np.clip(np.random.normal(0.70, 0.08), 0.45, 0.90)), 3)
+            match_obj["away_ft_pct"] = round(float(np.clip(np.random.normal(0.69, 0.08), 0.45, 0.90)), 3)
             
+        matches.append(match_obj)
+        match_id += 1
+        
     return matches
 
 
 def generate_players(teams):
-    """
-    Genera lista de jugadores por equipo con estadísticas acumuladas
-    (puntos por partido, rebotes, asistencias, minutos y uso).
-    """
     players = []
     player_id = 1
     
     for team in teams:
         num_players = 10
         used_names = set()
-        
-        # Asignar 2 estrellas por equipo (dependencia anotadora mencionada en el PDF)
         star_indices = [0, 1]
         
         for idx in range(num_players):
@@ -341,7 +338,6 @@ def generate_players(teams):
             
             pos = POSITIONS[idx % len(POSITIONS)]
             jersey = random.choice([0, 1, 3, 4, 7, 9, 10, 11, 13, 21, 23, 24, 33, 34, 44])
-            
             is_star = idx in star_indices
             is_starter = idx < 5
             
@@ -388,20 +384,20 @@ def build_and_save_dataset(base_dir=None):
         base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     
     data_dir = os.path.join(base_dir, "data")
-    raw_dir = os.path.join(data_dir, "raw")
     processed_dir = os.path.join(data_dir, "processed")
-    
-    os.makedirs(raw_dir, exist_ok=True)
     os.makedirs(processed_dir, exist_ok=True)
     
     # 1. Equipos
     teams_df = pd.DataFrame(TEAMS_LIGA_ABE)
     teams_df.to_csv(os.path.join(processed_dir, "teams.csv"), index=False)
     
-    # 2. Partidos y Calendario
-    raw_matches = generate_season_schedule(TEAMS_LIGA_ABE)
-    matches = simulate_played_matches(raw_matches, TEAMS_LIGA_ABE, played_jornadas_limit=22)
-    matches_df = pd.DataFrame(matches)
+    # 2. Partidos actualizados con fecha de HOY: 16 de Noviembre de 2026
+    raw_matches = generate_season_schedule(
+        TEAMS_LIGA_ABE,
+        season_start=datetime(2026, 9, 11),
+        today_date=datetime(2026, 11, 16)
+    )
+    matches_df = pd.DataFrame(raw_matches)
     matches_df.to_csv(os.path.join(processed_dir, "matches.csv"), index=False)
     
     # 3. Jugadores
@@ -409,9 +405,13 @@ def build_and_save_dataset(base_dir=None):
     players_df = pd.DataFrame(players)
     players_df.to_csv(os.path.join(processed_dir, "players.csv"), index=False)
     
-    print(f"Dataset generado con exito:")
+    finished_count = len(matches_df[matches_df["status"] == "FINISHED"])
+    scheduled_count = len(matches_df[matches_df["status"] == "SCHEDULED"])
+    today_count = len(matches_df[matches_df["date"] == "2026-11-16"])
+    print(f"Dataset Liga ABE 2026-2027 actualizado:")
     print(f" - {len(teams_df)} equipos")
-    print(f" - {len(matches_df)} partidos ({len(matches_df[matches_df['status'] == 'FINISHED'])} jugados)")
+    print(f" - {len(matches_df)} partidos ({finished_count} jugados, {scheduled_count} programados)")
+    print(f" - Partidos para HOY (16 de Noviembre de 2026): {today_count}")
     print(f" - {len(players_df)} jugadores")
 
 

@@ -1,8 +1,8 @@
 """
 plotly_charts.py
 Visualizaciones interactivas construidas con Plotly para análisis de partidos,
-comparación táctica directa (Head-to-Head), radar de fortalezas, termómetro de probabilidad
-y cuadrantes de eficiencia de la Liga ABE.
+comparación táctica directa (Head-to-Head), radar de fortalezas, termómetro de probabilidad,
+estadísticas de partidos finalizados y cuadrantes de eficiencia de la Liga ABE.
 """
 
 import plotly.graph_objects as go
@@ -13,8 +13,7 @@ import numpy as np
 
 def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name, color_a="#002B49", color_b="#D32F2F"):
     """
-    Crea un gráfico de radar interactivo comparando las 5 dimensiones clave
-    entre los dos equipos enfrentados.
+    Crea un gráfico de radar interactivo comparando las 6 dimensiones clave.
     """
     categories = [
         "Eficiencia Ofensiva",
@@ -25,35 +24,27 @@ def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name
         "Net Rating Relativo"
     ]
     
-    # Normalización min-max referencial (0 a 100)
-    # Off Rating: 90 a 120 -> 0 a 100
     a_off = np.clip((team_a_stats["Off_Rating"] - 90) / 30.0 * 100, 10, 100)
     b_off = np.clip((team_b_stats["Off_Rating"] - 90) / 30.0 * 100, 10, 100)
     
-    # Def Rating: menor es mejor (85 es excelente = 100, 115 es deficiente = 0)
     a_def = np.clip((115 - team_a_stats["Def_Rating"]) / 30.0 * 100, 10, 100)
     b_def = np.clip((115 - team_b_stats["Def_Rating"]) / 30.0 * 100, 10, 100)
     
-    # Win PCT: 0 a 1 -> 0 a 100
     a_pct = team_a_stats["PCT"] * 100
     b_pct = team_b_stats["PCT"] * 100
     
-    # eFG%: 0.40 a 0.60 -> 0 a 100
     a_efg = np.clip((team_a_stats["eFG_Pct"] - 0.40) / 0.20 * 100, 10, 100)
     b_efg = np.clip((team_b_stats["eFG_Pct"] - 0.40) / 0.20 * 100, 10, 100)
     
-    # Cuidado de balón (menos pérdidas es mejor, 22 es 0, 8 es 100)
     a_tov = np.clip((22 - team_a_stats["TOV_PG"]) / 14.0 * 100, 10, 100)
     b_tov = np.clip((22 - team_b_stats["TOV_PG"]) / 14.0 * 100, 10, 100)
     
-    # Net Rating: -15 a +15 -> 0 a 100
     a_net = np.clip((team_a_stats["Net_Rating"] + 15) / 30.0 * 100, 10, 100)
     b_net = np.clip((team_b_stats["Net_Rating"] + 15) / 30.0 * 100, 10, 100)
     
     values_a = [a_off, a_def, a_pct, a_efg, a_tov, a_net]
     values_b = [b_off, b_def, b_pct, b_efg, b_tov, b_net]
     
-    # Cerrar el polígono
     values_a += [values_a[0]]
     values_b += [values_b[0]]
     cat_closed = categories + [categories[0]]
@@ -106,11 +97,7 @@ def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name
 
 
 def create_win_probability_gauge(prob_home_pct, home_name, away_name, color_home="#002B49", color_away="#D32F2F"):
-    """
-    Termómetro de probabilidad de victoria estilizado.
-    """
-    prob_away_pct = round(100.0 - prob_home_pct, 1)
-    
+    """Termómetro interactivo de probabilidad de victoria."""
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=prob_home_pct,
@@ -146,10 +133,64 @@ def create_win_probability_gauge(prob_home_pct, home_name, away_name, color_home
     return fig
 
 
+def create_match_boxscore_chart(match_row, home_name, away_name, color_home="#002B49", color_away="#D32F2F"):
+    """
+    Gráfico de barras agrupadas comparativo para partidos FINALIZADOS:
+    Puntos anotados, eFG% (x100), Rebotes totales, Pérdidas de balón y TL% (x100).
+    """
+    metrics = ["Puntos", "Efic. Tiro (eFG%)", "Rebotes", "Pérdidas Balón", "Tiros Libres %"]
+    
+    home_vals = [
+        match_row["home_score"],
+        round(match_row["home_efg_pct"] * 100, 1),
+        match_row["home_rebounds"],
+        match_row["home_turnovers"],
+        round(match_row["home_ft_pct"] * 100, 1)
+    ]
+    
+    away_vals = [
+        match_row["away_score"],
+        round(match_row["away_efg_pct"] * 100, 1),
+        match_row["away_rebounds"],
+        match_row["away_turnovers"],
+        round(match_row["away_ft_pct"] * 100, 1)
+    ]
+    
+    fig = go.Figure()
+    
+    fig.add_trace(go.Bar(
+        x=metrics,
+        y=home_vals,
+        name=f"{home_name} (Local)",
+        marker_color=color_home,
+        text=home_vals,
+        textposition="auto"
+    ))
+    
+    fig.add_trace(go.Bar(
+        x=metrics,
+        y=away_vals,
+        name=f"{away_name} (Visitante)",
+        marker_color=color_away,
+        text=away_vals,
+        textposition="auto"
+    ))
+    
+    fig.update_layout(
+        title="<b>Comparativa Estadística Oficial del Partido (Boxscore)</b>",
+        title_font_size=14,
+        barmode="group",
+        height=320,
+        margin=dict(l=30, r=20, t=50, b=30),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(248, 250, 252, 0.8)",
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5)
+    )
+    return fig
+
+
 def create_rolling_performance_chart(history_a, history_b, name_a, name_b, color_a="#002B49", color_b="#D32F2F"):
-    """
-    Gráfico interactivo de evolución temporal: Diferencial móvil de 5 partidos.
-    """
+    """Evolución temporal del diferencial con media móvil a 5 juegos."""
     fig = go.Figure()
     
     if not history_a.empty and "rolling_margin_5" in history_a.columns:
@@ -174,7 +215,6 @@ def create_rolling_performance_chart(history_a, history_b, name_a, name_b, color
             hovertemplate="Jornada %{x}<br>Diferencial Promedio: %{y:+.1f} pts<extra></extra>"
         ))
         
-    # Línea neutral en 0
     fig.add_hline(y=0, line_dash="dash", line_color="#94A3B8", annotation_text="Margen Par (0 pts)")
     
     fig.update_layout(
@@ -193,11 +233,7 @@ def create_rolling_performance_chart(history_a, history_b, name_a, name_b, color
 
 
 def create_league_efficiency_quadrant(standings_df, highlight_a_id=None, highlight_b_id=None):
-    """
-    Cuadrante de Eficiencia de la Liga ABE:
-    Eje X: Offensive Rating (puntos anotados por 100 posesiones)
-    Eje Y: Defensive Rating (puntos recibidos por 100 posesiones - invertido para que arriba sea mejor)
-    """
+    """Cuadrante de Eficiencia Ofensiva vs Defensiva."""
     df = standings_df.copy()
     avg_off = df["Off_Rating"].mean()
     avg_def = df["Def_Rating"].mean()
@@ -228,10 +264,7 @@ def create_league_efficiency_quadrant(standings_df, highlight_a_id=None, highlig
         title="<b>Cuadrante de Eficiencia: Ritmo Ofensivo vs Defensivo</b>"
     )
     
-    # Invertir eje Y porque menos puntos recibidos es mejor defensa
     fig.update_yaxes(autorange="reversed")
-    
-    # Líneas medias de la liga
     fig.add_vline(x=avg_off, line_dash="dash", line_color="#CBD5E1")
     fig.add_hline(y=avg_def, line_dash="dash", line_color="#CBD5E1")
     

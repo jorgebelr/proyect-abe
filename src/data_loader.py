@@ -1,13 +1,26 @@
 """
 data_loader.py
 Gestión, carga y enriquecimiento de datos de la Liga ABE (División I).
+Temporada 2026-2027.
 Calcula clasificaciones, métricas avanzadas (Off/Def Rating, Pace, Four Factors),
-rachas y desgloses de rendimiento local/visitante.
+rachas y formatos de fecha en español (número de día, mes en letra, año).
 """
 
 import os
 import pandas as pd
 import numpy as np
+
+MESES_ES = {
+    1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril",
+    5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto",
+    9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre"
+}
+
+def format_date_es(dt):
+    """Convierte una fecha a formato: '16 de Noviembre de 2026'."""
+    if isinstance(dt, str):
+        dt = pd.to_datetime(dt)
+    return f"{dt.day} de {MESES_ES[dt.month]} de {dt.year}"
 
 
 class ABEDataLoader:
@@ -21,7 +34,7 @@ class ABEDataLoader:
         self.matches_path = os.path.join(data_dir, "matches.csv")
         self.players_path = os.path.join(data_dir, "players.csv")
         
-        # Si no existen, generarlos con el generador
+        # Si no existen o se solicita regenerar, construir
         if not os.path.exists(self.matches_path):
             from data.sample_data_generator import build_and_save_dataset
             build_and_save_dataset()
@@ -30,9 +43,10 @@ class ABEDataLoader:
         self.matches_df = pd.read_csv(self.matches_path)
         self.players_df = pd.read_csv(self.players_path)
         
-        # Normalizar tipos
-        self.matches_df["date"] = pd.to_datetime(self.matches_df["date"])
-        
+        # Asegurar columna de fecha formateada en español
+        if "date_display" not in self.matches_df.columns:
+            self.matches_df["date_display"] = pd.to_datetime(self.matches_df["date"]).apply(format_date_es)
+            
     def get_teams(self):
         """Retorna el DataFrame de equipos."""
         return self.teams_df.copy()
@@ -51,17 +65,40 @@ class ABEDataLoader:
             df = df[df["status"] == status]
         return df
 
-    def get_available_dates(self):
-        """Retorna lista ordenada de fechas con partidos disponibles."""
-        dates = self.matches_df["date"].dt.strftime("%Y-%m-%d").unique()
-        return sorted(list(dates))
+    def get_available_dates_info(self):
+        """
+        Retorna lista de diccionarios con fechas disponibles:
+        [{"raw": "2026-11-16", "display": "16 de Noviembre de 2026", "is_today": True, "count": 9, "finished": 0}, ...]
+        Ordenados cronológicamente.
+        """
+        unique_dates = sorted(self.matches_df["date"].unique())
+        today_str = "2026-11-16"
+        
+        dates_info = []
+        for d in unique_dates:
+            dt = pd.to_datetime(d)
+            disp = format_date_es(dt)
+            matches_d = self.matches_df[self.matches_df["date"] == d]
+            is_today = (d == today_str)
+            fin = len(matches_d[matches_d["status"] == "FINISHED"])
+            total = len(matches_d)
+            
+            label_suffix = " (HOY - Programados)" if is_today else (" (Jugados)" if fin == total else " (Programados)")
+            
+            dates_info.append({
+                "raw": d,
+                "display": disp,
+                "full_label": f"{disp}{label_suffix}",
+                "is_today": is_today,
+                "total_matches": total,
+                "finished_matches": fin
+            })
+            
+        return dates_info
 
     def get_matches_for_date(self, date_str):
-        """Retorna los partidos programados o jugados en una fecha específica."""
-        target_date = pd.to_datetime(date_str).date()
-        df = self.matches_df[self.matches_df["date"].dt.date == target_date].copy()
-        
-        # Enriquecer con nombres de equipos
+        """Retorna los partidos para una fecha específica con nombres de equipos."""
+        df = self.matches_df[self.matches_df["date"] == date_str].copy()
         team_map = dict(zip(self.teams_df["id"], self.teams_df["name"]))
         df["home_name"] = df["home_id"].map(team_map)
         df["away_name"] = df["away_id"].map(team_map)
@@ -69,9 +106,8 @@ class ABEDataLoader:
 
     def get_standings(self):
         """
-        Calcula la tabla de posiciones oficial con métricas avanzadas:
-        Partidos Jugados, Victorias, Derrotas, %, Puntos Favor, Contra, Diferencial,
-        Offensive Rating, Defensive Rating, Net Rating, Racha y Récord Local/Visitante.
+        Calcula la tabla de posiciones oficial con métricas avanzadas
+        basada exclusivamente en los partidos concluidos ('FINISHED').
         """
         finished = self.matches_df[self.matches_df["status"] == "FINISHED"].copy()
         teams = self.teams_df.copy()
@@ -80,7 +116,6 @@ class ABEDataLoader:
         for _, t in teams.iterrows():
             t_id = t["id"]
             
-            # Partidos como local
             home_games = finished[finished["home_id"] == t_id]
             h_played = len(home_games)
             h_wins = (home_games["home_score"] > home_games["away_score"]).sum()
@@ -88,7 +123,6 @@ class ABEDataLoader:
             h_pf = home_games["home_score"].sum()
             h_pa = home_games["away_score"].sum()
             
-            # Partidos como visitante
             away_games = finished[finished["away_id"] == t_id]
             a_played = len(away_games)
             a_wins = (away_games["away_score"] > away_games["home_score"]).sum()
@@ -96,7 +130,6 @@ class ABEDataLoader:
             a_pf = away_games["away_score"].sum()
             a_pa = away_games["home_score"].sum()
             
-            # Totales
             gp = h_played + a_played
             w = h_wins + a_wins
             l = h_losses + a_losses
@@ -107,7 +140,6 @@ class ABEDataLoader:
             ppg = round(pf / gp, 1) if gp > 0 else 0.0
             opp_ppg = round(pa / gp, 1) if gp > 0 else 0.0
             
-            # Posesiones estimadas y Ratings por 100 posesiones
             h_pace = home_games["pace"].sum() if h_played > 0 else 0
             a_pace = away_games["pace"].sum() if a_played > 0 else 0
             total_poss = h_pace + a_pace
@@ -120,17 +152,14 @@ class ABEDataLoader:
                 def_rating = 100.0
             net_rating = round(off_rating - def_rating, 1)
             
-            # eFG% promedio
             h_efg = home_games["home_efg_pct"].mean() if h_played > 0 else 0.5
             a_efg = away_games["away_efg_pct"].mean() if a_played > 0 else 0.5
             avg_efg = round(((h_efg * h_played) + (a_efg * a_played)) / gp, 3) if gp > 0 else 0.5
             
-            # Pérdidas por juego
             h_tov = home_games["home_turnovers"].sum() if h_played > 0 else 0
             a_tov = away_games["away_turnovers"].sum() if a_played > 0 else 0
             avg_tov = round((h_tov + a_tov) / gp, 1) if gp > 0 else 0.0
             
-            # Calcular racha reciente
             team_games = finished[(finished["home_id"] == t_id) | (finished["away_id"] == t_id)].sort_values("date")
             streak = 0
             streak_type = ""
@@ -145,7 +174,6 @@ class ABEDataLoader:
                     streak = 1
             streak_str = f"{streak_type}{streak}" if streak > 0 else "-"
             
-            # Últimos 5 juegos
             last_5 = team_games.tail(5)
             l5_wins = 0
             for _, g in last_5.iterrows():
@@ -181,13 +209,12 @@ class ABEDataLoader:
             })
             
         standings = pd.DataFrame(records)
-        # Ordenar por porcentaje de victorias, luego diferencial de puntos, luego puntos a favor
         standings = standings.sort_values(by=["PCT", "DIFF", "PF"], ascending=[False, False, False]).reset_index(drop=True)
         standings["Pos"] = standings.index + 1
         return standings
 
     def get_team_history(self, team_id):
-        """Retorna el historial de partidos jugados por un equipo con sus métricas."""
+        """Retorna el historial de partidos disputados por un equipo."""
         finished = self.matches_df[self.matches_df["status"] == "FINISHED"].copy()
         games = finished[(finished["home_id"] == team_id) | (finished["away_id"] == team_id)].sort_values("date").copy()
         
@@ -205,6 +232,7 @@ class ABEDataLoader:
             records.append({
                 "match_id": g["match_id"],
                 "date": g["date"],
+                "date_display": format_date_es(g["date"]),
                 "jornada": g["jornada"],
                 "is_home": is_home,
                 "venue": "Local" if is_home else "Visitante",
@@ -228,7 +256,7 @@ class ABEDataLoader:
         return df
 
     def get_head_to_head(self, team_a_id, team_b_id):
-        """Retorna los antecedentes entre dos equipos específicos."""
+        """Retorna los antecedentes entre dos equipos."""
         finished = self.matches_df[self.matches_df["status"] == "FINISHED"].copy()
         h2h = finished[
             ((finished["home_id"] == team_a_id) & (finished["away_id"] == team_b_id)) |
@@ -238,8 +266,9 @@ class ABEDataLoader:
         team_map = dict(zip(self.teams_df["id"], self.teams_df["name"]))
         h2h["home_name"] = h2h["home_id"].map(team_map)
         h2h["away_name"] = h2h["away_id"].map(team_map)
+        h2h["date_display"] = h2h["date"].apply(format_date_es)
         return h2h
 
     def get_team_players(self, team_id):
-        """Retorna los jugadores de un equipo específico ordenados por PPG."""
+        """Retorna los jugadores de un equipo ordenados por PPG."""
         return self.players_df[self.players_df["team_id"] == team_id].sort_values("ppg", ascending=False).reset_index(drop=True)
