@@ -115,12 +115,15 @@ class ABEMonteCarloSimulator:
         name_map = dict(zip(teams_df["id"], teams_df["name"]))
         color_map = dict(zip(teams_df["id"], teams_df["primary_color"]))
         
+        num_total_teams = len(team_ids)
+        relegation_cutoff = num_total_teams - 1  # Últimos 2 puestos descienden
+        
         for tid in team_ids:
             pos_arr = team_positions[tid]
             wins_arr = team_final_wins[tid]
             
             playoff_count = np.sum(pos_arr <= 8)
-            relegation_count = np.sum(pos_arr >= 17)
+            relegation_count = np.sum(pos_arr >= relegation_cutoff)
             
             p_playoff = round(float(playoff_count / n_simulations) * 100, 1)
             p_relegation = round(float(relegation_count / n_simulations) * 100, 1)

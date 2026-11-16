@@ -458,7 +458,7 @@ with tab_modelado:
     <div style="background:#FEF2F2; border:1px solid #FECACA; padding:12px; border-radius:8px; text-align:center;">
         <span style="color:#991B1B; font-size:0.85em; font-weight:600;">RIESGO DE DESCENSO A DIV. II</span>
         <h2 style="color:#991B1B; margin:4px 0;">{team_mc_data['relegation_prob']}%</h2>
-        <span style="font-size:0.8em; color:#475569;">Puestos 17º y 18º</span>
+        <span style="font-size:0.8em; color:#475569;">Últimos 2 puestos</span>
     </div>
     """, unsafe_allow_html=True)
 

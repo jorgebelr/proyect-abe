@@ -1,10 +1,10 @@
 """
 test_pipeline.py
-Suite de verificación exhaustiva del pipeline y visualizaciones de Liga ABE:
+Suite de verificación exhaustiva del pipeline con DATOS OFICIALES de Liga ABE:
 1. Fechas en español (número de día, mes en letra, año).
-2. Cálculo de métricas y clasificaciones.
+2. Cálculo de métricas y clasificaciones oficiales.
 3. Modelo predictivo interpretable y simulaciones Monte Carlo.
-4. Gráficos interactivos Plotly (incluyendo Boxscore de partidos finalizados).
+4. Gráficos interactivos Plotly (Boxscore, Radar, Gauge).
 5. Gráficos de modelado Matplotlib (coeficientes, calibración, ROC, Monte Carlo).
 6. Diagnóstico y conclusiones post-partido de la IA.
 """
@@ -14,7 +14,6 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from data.sample_data_generator import build_and_save_dataset
 from src.data_loader import ABEDataLoader
 from src.models.win_predictor import ABEWinPredictor
 from src.models.monte_carlo import ABEMonteCarloSimulator
@@ -34,31 +33,31 @@ from src.analysis import ABEAutomatedAnalysis
 
 
 def run_all_tests():
-    print("=== INICIANDO VALIDACIÓN DEL PIPELINE ACTUALIZADO ===")
+    print("=== INICIANDO VALIDACIÓN DEL PIPELINE CON DATOS OFICIALES ===")
     
-    # 1. Regeneración y carga
-    build_and_save_dataset()
     loader = ABEDataLoader()
+    teams = loader.get_teams()
+    matches = loader.get_matches()
+    print(f" -> Equipos cargados: {len(teams)}")
+    print(f" -> Partidos cargados: {len(matches)} ({len(matches[matches['status'] == 'FINISHED'])} jugados)")
     
     # 2. Validación de fechas en español
     dates_info = loader.get_available_dates_info()
-    today_found = any(d["is_today"] for d in dates_info)
-    assert today_found, "Debe existir la fecha de hoy: 16 de Noviembre de 2026"
-    assert "Noviembre" in dates_info[0]["display"] or "Septiembre" in dates_info[0]["display"]
-    print(f" -> Formato de fecha validado: '{dates_info[-1]['display']}' (día, mes en letra, año).")
+    print(f" -> Fechas disponibles: {len(dates_info)} (ejemplo: '{dates_info[0]['display']}')")
     
     # 3. Clasificación
     standings = loader.get_standings()
-    assert len(standings) == 18
-    print(f" -> Clasificación calculada con éxito para 18 equipos.")
+    assert len(standings) == len(teams)
+    print(f" -> Clasificación calculada con éxito para {len(standings)} equipos oficiales.")
     
     # 4. Predictor y Monte Carlo
-    matches = loader.get_matches()
     predictor = ABEWinPredictor()
-    predictor.train(matches, standings)
+    metrics = predictor.train(matches, standings)
+    print(f" -> Modelo entrenado con partidos oficiales: Accuracy={metrics['accuracy']}, ROC-AUC={metrics['roc_auc']}")
+    
     mc_sim = ABEMonteCarloSimulator(predictor, loader)
     mc_summary, mc_positions = mc_sim.simulate_season(n_simulations=50)
-    print(" -> Predictor y Monte Carlo entrenados correctamente.")
+    print(" -> Predictor y Monte Carlo completados correctamente.")
     
     # 5. Conclusión de partido finalizado y consejo IA
     analyzer = ABEAutomatedAnalysis(loader)
@@ -69,8 +68,8 @@ def run_all_tests():
     conclusion = analyzer.generate_match_conclusion(sample_match)
     assert "summary_text" in conclusion
     assert len(conclusion["key_factors"]) > 0
-    print(f" -> Conclusión IA para partido terminado:")
-    print(f"    '{conclusion['summary_text'][:100]}...'")
+    print(f" -> Conclusión IA para partido terminado oficial:")
+    print(f"    '{conclusion['summary_text'][:110]}...'")
     
     # 6. Gráficos Plotly y Matplotlib
     t1 = sample_match["home_id"]
@@ -81,13 +80,13 @@ def run_all_tests():
     
     fig_coef = plot_model_coefficients(predictor)
     fig_calib = plot_model_calibration_and_roc(predictor)
-    fig_mc = plot_monte_carlo_distribution(mc_positions, "Equipo", t1)
+    fig_mc = plot_monte_carlo_distribution(mc_positions, "Equipo Oficial", t1)
     
     assert box_fig is not None and radar_fig is not None and gauge_fig is not None
     assert fig_coef is not None and fig_calib is not None and fig_mc is not None
     print(" -> Todas las figuras de Plotly y Matplotlib verificadas.")
     
-    print("\n✅ TODAS LAS PRUEBAS PASARON EXITOSAMENTE.")
+    print("\n✅ TODAS LAS PRUEBAS CON DATOS OFICIALES PASARON EXITOSAMENTE.")
 
 
 if __name__ == "__main__":

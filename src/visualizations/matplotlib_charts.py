@@ -150,16 +150,19 @@ def plot_monte_carlo_distribution(sim_positions, team_name, team_id, primary_col
         
     fig, ax = plt.subplots(figsize=(9, 4.4), dpi=120)
     
+    num_teams = len(sim_positions) if sim_positions else 19
+    relegation_cutoff = num_teams - 1
+
     # Zonas de la Liga ABE
     # Ocho Grandes: [0.5, 8.5]
     ax.axvspan(0.5, 8.5, color="#22C55E", alpha=0.15, label="Clasificación 'Ocho Grandes' (1º - 8º)")
-    # Permanencia: [8.5, 16.5]
-    ax.axvspan(8.5, 16.5, color="#F59E0B", alpha=0.12, label="Permanencia División I (9º - 16º)")
-    # Descenso: [16.5, 18.5]
-    ax.axvspan(16.5, 18.5, color="#EF4444", alpha=0.20, label="Zona de Descenso a Div. II (17º - 18º)")
+    # Permanencia
+    ax.axvspan(8.5, relegation_cutoff - 0.5, color="#F59E0B", alpha=0.12, label=f"Permanencia División I (9º - {relegation_cutoff-1}º)")
+    # Descenso
+    ax.axvspan(relegation_cutoff - 0.5, num_teams + 0.5, color="#EF4444", alpha=0.20, label=f"Zona de Descenso a Div. II ({relegation_cutoff}º - {num_teams}º)")
     
-    # Conteo por posición (1 a 18)
-    bins = np.arange(0.5, 19.5, 1)
+    # Conteo por posición (1 a num_teams)
+    bins = np.arange(0.5, num_teams + 1.5, 1)
     counts, edges, patches = ax.hist(
         positions,
         bins=bins,
@@ -181,8 +184,8 @@ def plot_monte_carlo_distribution(sim_positions, team_name, team_id, primary_col
     ax.axvline(p05, color="#64748B", linestyle=":", linewidth=1.5)
     ax.axvline(p95, color="#64748B", linestyle=":", linewidth=1.5, label=f"Intervalo 90% [{p05:.0f}º, {p95:.0f}º]")
     
-    ax.set_xlim(0.5, 18.5)
-    ax.set_xticks(range(1, 19))
+    ax.set_xlim(0.5, num_teams + 0.5)
+    ax.set_xticks(range(1, num_teams + 1))
     ax.set_xlabel("Posición Final en Tabla Regular", fontweight="bold")
     ax.set_ylabel("Densidad de Probabilidad", fontweight="bold")
     ax.set_title(f"Distribución Monte Carlo de Posición Final: {team_name} (N={len(positions)} simulaciones)", pad=12, fontweight="bold")

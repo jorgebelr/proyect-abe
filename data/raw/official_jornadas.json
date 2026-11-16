@@ -1,0 +1,170 @@
+[
+  {
+    "JornadaID": "4129c35c-bfa7-4204-b131-5c08a0df9f86",
+    "Nombre": "SEMANA 1",
+    "Fecha": "14/09/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "c50dd076-8845-4e2b-b6ac-f752e1887281",
+    "Nombre": "SEMANA 2",
+    "Fecha": "21/09/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "0967331e-fa16-4e74-b3f2-e41550d953a3",
+    "Nombre": "SEMANA 3",
+    "Fecha": "28/09/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "09f32e23-1dc6-4192-937f-e47b7dacb252",
+    "Nombre": "SEMANA 4",
+    "Fecha": "05/10/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "58a61353-acc2-44f6-8a7c-011f6988a874",
+    "Nombre": "SEMANA 5",
+    "Fecha": "12/10/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "8f690a20-43fd-4659-972e-e0bb13a03cfa",
+    "Nombre": "SEMANA 6",
+    "Fecha": "19/10/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "ee8c5a54-a36c-49d9-84da-7b5c6c6825d5",
+    "Nombre": "SEMANA 7",
+    "Fecha": "26/10/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "b14c7d9e-3abb-48b8-87f5-b5ec86feab38",
+    "Nombre": "SEMANA 8",
+    "Fecha": "02/11/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "a0e991fe-5b96-48f6-911f-368b2ba75a17",
+    "Nombre": "SEMANA 9",
+    "Fecha": "09/11/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "8808b722-15ed-4308-b0ad-3c6408faf1e2",
+    "Nombre": "SEMANA 10",
+    "Fecha": "16/11/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "add69e01-2f86-4b06-b0d5-33ec6f96383a",
+    "Nombre": "SEMANA 11",
+    "Fecha": "23/11/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "736b9653-9575-431d-9fe0-bdd52daaaa97",
+    "Nombre": "SEMANA 12",
+    "Fecha": "30/11/2026",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "7816ce82-2b55-4a21-9902-a63dca3024cf",
+    "Nombre": "SEMANA 13",
+    "Fecha": "01/02/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "8767f4c8-5fcb-4407-b45f-95109b01b664",
+    "Nombre": "SEMANA 14",
+    "Fecha": "08/02/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "ac522874-d7d3-4009-8a3c-806779cfc887",
+    "Nombre": "SEMANA 15",
+    "Fecha": "15/02/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "067be282-7c35-4f16-bf3d-77b83435b136",
+    "Nombre": "SEMANA 16",
+    "Fecha": "22/02/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "ae95b595-1274-4688-b67a-92951b922fa9",
+    "Nombre": "SEMANA 17",
+    "Fecha": "01/03/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "4eaaf509-21a9-4141-8a7a-3883698998eb",
+    "Nombre": "SEMANA 18",
+    "Fecha": "08/03/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "7641490f-4a86-439e-b821-83994c7c59ce",
+    "Nombre": "SEMANA 19",
+    "Fecha": "15/03/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "0cd76aa6-53c4-4992-91e9-d9fc967e8c59",
+    "Nombre": "SEMANA 20",
+    "Fecha": "22/03/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "83e72b8e-c26e-4141-bce2-f56542198787",
+    "Nombre": "SEMANA 21",
+    "Fecha": "29/03/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "7241e3de-cc72-4db3-8bc7-b51c3cc57bd0",
+    "Nombre": "SEMANA 22",
+    "Fecha": "05/04/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "16564737-4bef-4a8d-84c2-6c5a2cf4ff73",
+    "Nombre": "SEMANA 23",
+    "Fecha": "12/04/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  },
+  {
+    "JornadaID": "3e02b921-f197-4916-ac4b-3bf8563c84a2",
+    "Nombre": "SEMANA 24",
+    "Fecha": "19/04/2027",
+    "tipojornadanombre": "Temporada Regular",
+    "TorneoID": "63d81bd1-9f3f-499a-8f85-ba7b5545a41b"
+  }
+]
