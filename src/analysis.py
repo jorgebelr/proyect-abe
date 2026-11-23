@@ -246,7 +246,7 @@ class ABEAutomatedAnalysis:
                     f"Posición proyectada: {mean_pos:.1f}ª (IC 90%: [{ci_low}ª a {ci_high}ª]). {status_desc}"
                 )
         else:
-            forecast_text = f"Actualmente ubicado en posición {t['Pos']}ª con récord {t['W']}-{t['L']} y diferencial {t['DIFF']:+d} pts."
+            forecast_text = f"Actualmente ubicado en posición {t['Pos']}ª con récord {t['W']}-{t['L']} y diferencial {int(t['DIFF']):+d} pts."
             
         summary_paragraph = (
             f"El equipo {t['team_name']} promedia {t['PPG']} puntos por juego con un Net Rating de {t['Net_Rating']:+.1f}. "

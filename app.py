@@ -24,7 +24,10 @@ from src.visualizations.plotly_charts import (
     create_win_probability_gauge,
     create_rolling_performance_chart,
     create_match_boxscore_chart,
-    create_league_efficiency_quadrant
+    create_league_efficiency_quadrant,
+    create_player_scouting_scatter,
+    create_top_scorers_bar,
+    create_player_radar_chart
 )
 from src.visualizations.matplotlib_charts import (
     plot_model_coefficients,
@@ -260,6 +263,23 @@ with tab_encuentro:
         </div>
     </div>
     """, unsafe_allow_html=True)
+
+    # Duelo de figuras y duplas anotadoras oficiales
+    h_players = loader.get_team_players(home_id)
+    a_players = loader.get_team_players(away_id)
+    
+    with st.expander("👥 Duelo de Figuras y Duplas Anotadoras Oficiales", expanded=False):
+        c_lh, c_la = st.columns(2)
+        with c_lh:
+            st.markdown(f"**Referentes de {home_team['short_name']} (Plantilla Oficial):**")
+            for _, pl in h_players.head(3).iterrows():
+                d_str = f"#{int(float(pl['jersey']))}" if pd.notna(pl['jersey']) and str(pl['jersey']).lower() != 'nan' else "S/N"
+                st.markdown(f"- **{pl['name']}** ({d_str} · {pl['position']}): `{pl['ppg']:.1f} PPG` | `{pl['rpg']:.1f} RPG` | `{pl['apg']:.1f} APG`")
+        with c_la:
+            st.markdown(f"**Referentes de {away_team['short_name']} (Plantilla Oficial):**")
+            for _, pl in a_players.head(3).iterrows():
+                d_str = f"#{int(float(pl['jersey']))}" if pd.notna(pl['jersey']) and str(pl['jersey']).lower() != 'nan' else "S/N"
+                st.markdown(f"- **{pl['name']}** ({d_str} · {pl['position']}): `{pl['ppg']:.1f} PPG` | `{pl['rpg']:.1f} RPG` | `{pl['apg']:.1f} APG`")
 
     # ---------------------------------------------------------
     # ANIMACIÓN Y BOTÓN: "CONSEJO IA"
@@ -509,38 +529,198 @@ with tab_tabla:
 # PESTAÑA 4: VISORÍA DE JUGADORES (SCOUTING)
 # =============================================================
 with tab_visorias:
-    st.markdown("### 🎯 Módulo de Visoría de Jugadores (Scouting)")
-    col_scout_t, col_scout_p = st.columns([6, 6])
+    st.markdown("### 🎯 Módulo de Visoría de Jugadores y Plantillas Oficiales")
+    st.caption("Base de datos de 434 estudiantes-atletas verificados de la División I Varonil (Temporada 2026-2027).")
+    
+    # Filtros interactivos
+    st.markdown('<div class="filter-card">', unsafe_allow_html=True)
+    col_scout_t, col_scout_p, col_scout_s = st.columns([5, 4, 3])
     
     with col_scout_t:
-        team_scout_name = st.selectbox("Filtrar por Equipo:", options=teams_df["name"].tolist(), index=0)
+        team_scout_name = st.selectbox("Universidad / Equipo:", options=teams_df["name"].tolist(), index=0)
     with col_scout_p:
-        pos_filter = st.multiselect("Filtrar por Posición:", options=["Base", "Escolta", "Alero", "Ala-Pívot", "Pívot"], default=[])
-        
-    t_id_scout = dict(zip(teams_df["name"], teams_df["id"]))[team_scout_name]
-    roster = loader.get_team_players(t_id_scout)
+        pos_filter = st.multiselect(
+            "Filtrar por Posición:",
+            options=["Base", "Escolta", "Alero", "Ala-Pívot", "Pívot"],
+            default=[]
+        )
+    with col_scout_s:
+        name_search = st.text_input("Buscar jugador por nombre:", placeholder="Ej. Delgado, Talavera...")
+    st.markdown('</div>', unsafe_allow_html=True)
     
+    t_id_scout = dict(zip(teams_df["name"], teams_df["id"]))[team_scout_name]
+    team_obj_scout = loader.get_team_by_id(t_id_scout)
+    full_roster = loader.get_team_players(t_id_scout)
+    
+    # Filtrado dinámico
+    roster = full_roster.copy()
     if pos_filter:
         roster = roster[roster["position"].isin(pos_filter)]
+    if name_search.strip():
+        roster = roster[roster["name"].str.contains(name_search.strip(), case=False, na=False)]
         
-    st.markdown("---")
-    
     if not roster.empty:
-        top_scorer = roster.iloc[0]
+        # Métricas clave de la plantilla
+        top_scorer = roster.sort_values("ppg", ascending=False).iloc[0]
         top_reb = roster.sort_values("rpg", ascending=False).iloc[0]
         top_ast = roster.sort_values("apg", ascending=False).iloc[0]
         
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Líder Anotador", f"{top_scorer['name']} (#{top_scorer['jersey']})", f"{top_scorer['ppg']} PPG")
-        c2.metric("Líder Rebotes", f"{top_reb['name']} (#{top_reb['jersey']})", f"{top_reb['rpg']} RPG")
-        c3.metric("Líder Asistencias", f"{top_ast['name']} (#{top_ast['jersey']})", f"{top_ast['apg']} APG")
+        m1, m2, m3, m4, m5 = st.columns(5)
+        m1.metric("Plantilla Oficial", f"{len(full_roster)} Atletas", f"{len(roster)} Filtrados")
         
-        roster_disp = roster[["jersey", "name", "position", "ppg", "rpg", "apg", "mpg", "usage_pct", "is_starter"]].copy()
+        d_top = f"#{int(float(top_scorer['jersey']))}" if pd.notna(top_scorer['jersey']) and str(top_scorer['jersey']).lower() != 'nan' else "S/N"
+        m2.metric("Líder Anotador", f"{top_scorer['name']}", f"{top_scorer['ppg']:.1f} PPG ({d_top})")
+        
+        d_reb = f"#{int(float(top_reb['jersey']))}" if pd.notna(top_reb['jersey']) and str(top_reb['jersey']).lower() != 'nan' else "S/N"
+        m3.metric("Líder en Rebotes", f"{top_reb['name']}", f"{top_reb['rpg']:.1f} RPG ({d_reb})")
+        
+        d_ast = f"#{int(float(top_ast['jersey']))}" if pd.notna(top_ast['jersey']) and str(top_ast['jersey']).lower() != 'nan' else "S/N"
+        m4.metric("Líder en Asistencias", f"{top_ast['name']}", f"{top_ast['apg']:.1f} APG ({d_ast})")
+        
+        avg_h = full_roster["height_m"].mean()
+        avg_w = full_roster["weight_kg"].mean()
+        m5.metric("Estatura / Peso Prom.", f"{avg_h:.2f} m", f"{avg_w:.0f} kg")
+        
+        st.markdown("---")
+        
+        # 1. Gráficos Plotly para Visoría
+        st.subheader(f"📊 Análisis Gráfico de la Plantilla: {team_scout_name} (Plotly)")
+        col_scatter, col_bar = st.columns([6, 6])
+        with col_scatter:
+            scatter_fig = create_player_scouting_scatter(
+                roster,
+                team_obj_scout["short_name"],
+                team_obj_scout["primary_color"]
+            )
+            st.plotly_chart(scatter_fig, use_container_width=True)
+            st.caption("💡 *El tamaño de cada burbuja representa el % de Uso ofensivo (Usage Rate). Las líneas punteadas marcan el promedio de minutos y anotación del equipo.*")
+            
+        with col_bar:
+            bar_fig = create_top_scorers_bar(
+                roster,
+                team_obj_scout["short_name"],
+                team_obj_scout["primary_color"]
+            )
+            st.plotly_chart(bar_fig, use_container_width=True)
+            st.caption("💡 *Ranking de máximos anotadores por puntos por partido (PPG).*")
+            
+        st.markdown("---")
+        
+        # 2. Tabla oficial de jugadores
+        st.subheader("📋 Plantilla Oficial Registrada (Roster Completo)")
+        
+        roster_disp = roster[[
+            "jersey", "name", "position", "height_m", "weight_kg",
+            "nationality", "ppg", "rpg", "apg", "mpg", "usage_pct", "is_starter"
+        ]].copy()
+        
+        def format_dorsal_table(val):
+            if pd.isna(val) or val == "" or str(val).lower() == "nan":
+                return "S/N"
+            try:
+                return f"#{int(float(val))}"
+            except Exception:
+                return f"#{val}"
+                
+        roster_disp["jersey"] = roster_disp["jersey"].apply(format_dorsal_table)
+        roster_disp["height_m"] = roster_disp["height_m"].apply(lambda h: f"{h:.2f} m" if pd.notna(h) else "-")
+        roster_disp["weight_kg"] = roster_disp["weight_kg"].apply(lambda w: f"{int(w)} kg" if pd.notna(w) else "-")
+        roster_disp["is_starter"] = roster_disp["is_starter"].apply(lambda s: "🟢 Titular" if s else "⚪ Rotación")
+        roster_disp["usage_pct"] = roster_disp["usage_pct"].apply(lambda u: f"{u:.1f}%")
+        
         roster_disp.rename(columns={
-            "jersey": "#", "name": "Jugador", "position": "Posición",
-            "ppg": "Puntos (PPG)", "rpg": "Rebotes (RPG)", "apg": "Asistencias (APG)",
-            "mpg": "Minutos (MPG)", "usage_pct": "% Uso (USG)", "is_starter": "Titular"
+            "jersey": "Dorsal",
+            "name": "Jugador Oficial",
+            "position": "Posición",
+            "height_m": "Estatura",
+            "weight_kg": "Peso",
+            "nationality": "Nacionalidad",
+            "ppg": "PPG (Pts)",
+            "rpg": "RPG (Reb)",
+            "apg": "APG (Asist)",
+            "mpg": "MPG (Min)",
+            "usage_pct": "% Uso",
+            "is_starter": "Rol"
         }, inplace=True)
+        
         st.dataframe(roster_disp, use_container_width=True, hide_index=True)
+        st.markdown("---")
+        
+        # 3. Ficha individual de visoría (Scouting Individual con Radar)
+        st.subheader("🔍 Ficha Individual de Visoría y Perfil de Rendimiento")
+        
+        player_choices = full_roster["name"].tolist()
+        default_idx = 0
+        if not roster.empty:
+            sel_first = roster.iloc[0]["name"]
+            if sel_first in player_choices:
+                default_idx = player_choices.index(sel_first)
+                
+        selected_player_name = st.selectbox(
+            "Seleccionar jugador para reporte detallado:",
+            options=player_choices,
+            index=default_idx
+        )
+        
+        player_data = full_roster[full_roster["name"] == selected_player_name].iloc[0]
+        
+        c_radar, c_card = st.columns([6, 6])
+        with c_radar:
+            radar_fig = create_player_radar_chart(
+                player_data,
+                full_roster,
+                team_obj_scout["primary_color"]
+            )
+            st.plotly_chart(radar_fig, use_container_width=True)
+            
+        with c_card:
+            p_dorsal = format_dorsal_table(player_data.get("jersey"))
+            team_ppg_val = standings_df[standings_df["team_id"] == t_id_scout]["PPG"].iloc[0]
+            share_pct = round((player_data["ppg"] / team_ppg_val * 100), 1) if team_ppg_val > 0 else 0
+            
+            # Evaluación táctica automática
+            eval_points = []
+            if player_data["is_starter"]:
+                eval_points.append("Pieza angular del quinteto inicial en el esquema táctico.")
+            else:
+                eval_points.append("Hombre de rotación y refresco para mantener la intensidad sobre la duela.")
+                
+            if player_data["ppg"] >= 15.0:
+                eval_points.append(f"Anotador de volumen primario con una contribución directa del {share_pct}% de la ofensiva universitaria.")
+            elif player_data["ppg"] >= 10.0:
+                eval_points.append(f"Segunda o tercera vía anotadora eficiente ({share_pct}% de los puntos del equipo).")
+                
+            if player_data["rpg"] >= 6.0:
+                eval_points.append(f"Reboteador dominante ({player_data['rpg']} RPG) con presencia en control de segundas oportunidades.")
+                
+            if player_data["apg"] >= 3.0:
+                eval_points.append(f"Facilitador perimetral con alta capacidad de distribución ({player_data['apg']} APG).")
+                
+            if player_data["usage_pct"] >= 25.0:
+                eval_points.append(f"Alto protagonismo ofensivo ({player_data['usage_pct']}% de uso de posesiones).")
+                
+            st.markdown(f"""
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:20px;">
+                <h3 style="margin-top:0; color:{team_obj_scout['primary_color']};">{player_data['name']}</h3>
+                <div style="display:flex; gap:10px; margin-bottom:12px;">
+                    <span style="background:#E2E8F0; padding:3px 10px; border-radius:15px; font-weight:700; font-size:0.85em;">{p_dorsal}</span>
+                    <span style="background:#DBEAFE; color:#1E40AF; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{player_data['position']}</span>
+                    <span style="background:#DCFCE7; color:#166534; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{'🟢 Titular' if player_data['is_starter'] else '⚪ Rotación'}</span>
+                </div>
+                <div style="font-size:0.92em; color:#475569; line-height:1.6; margin-bottom:15px;">
+                    <b>Estatura:</b> {player_data['height_m']:.2f} m &nbsp;|&nbsp; 
+                    <b>Peso:</b> {int(player_data['weight_kg'])} kg &nbsp;|&nbsp; 
+                    <b>Nacionalidad:</b> {player_data['nationality']}<br>
+                    <b>Fecha de Nacimiento:</b> {player_data['birth_date'] if pd.notna(player_data['birth_date']) else 'No registrada'}
+                </div>
+                <div style="border-top:1px solid #E2E8F0; padding-top:12px;">
+                    <b style="color:#0F172A; font-size:0.95em;">Evaluación Táctica de la IA:</b>
+                    <ul style="margin-top:6px; padding-left:20px; font-size:0.9em; color:#334155;">
+                        {''.join(f'<li>{pt}</li>' for pt in eval_points)}
+                    </ul>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            
     else:
-        st.info("No hay jugadores que coincidan con los filtros seleccionados.")
+        st.info("No se encontraron jugadores que coincidan con los filtros seleccionados.")

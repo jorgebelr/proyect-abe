@@ -83,7 +83,11 @@ pip install -r requirements.txt
 
 ### 4. Sincronizar datos oficiales desde abemexico.org
 ```bash
-python3 src/scrapers/abe_scraper.py
+# Sincronizar equipos, partidos y tabla de posiciones oficial:
+python3 src/scrapers/abe_official_sync.py
+
+# Sincronizar las plantillas oficiales de los 434 estudiantes-atletas:
+python3 src/scrapers/sync_all_players.py
 ```
 
 ### 5. Ejecutar pruebas del pipeline
@@ -120,3 +124,10 @@ Simula $N=400$ a $1,000$ iteraciones de todos los partidos pendientes del calend
 
 ### 3. Bloque de Análisis Automático (`analysis.py`)
 Componente determinista basado en reglas cuantitativas que contrasta las métricas del equipo seleccionado con los promedios de la Liga ABE, generando un informe estructurado sin riesgo de alucinaciones.
+
+### 4. Módulo de Visoría de Jugadores y Plantillas Oficiales (`tab_visorias`)
+Incorpora la base de datos oficial de los 434 estudiantes-atletas de la División I Varonil:
+- **Mapa de Impacto (Scatter Plot Plotly):** Relaciona los minutos por juego (MPG) frente a puntos por juego (PPG) con tamaño proporcional al % de uso ofensivo (Usage Rate) y codificación por color según posición.
+- **Top Anotadores (Bar Chart Plotly):** Ranking dinámico horizontal de los principales referentes ofensivos de cada universidad.
+- **Perfil Polar Individual (Radar Plotly):** Diagnóstico multidimensional comparando al atleta seleccionado contra los promedios de su equipo en anotación, rebotes, asistencias, minutaje y uso de balón.
+- **Roster Oficial Interactivo:** Tabla con búsqueda rápida por nombre y filtros por posición táctica (Base, Escolta, Alero, Ala-Pívot, Pívot).

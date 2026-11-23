@@ -286,10 +286,207 @@ def create_league_efficiency_quadrant(standings_df, highlight_a_id=None, highlig
     return fig
 
 
+def _hex_to_rgba(hex_code, alpha=1.0):
+    hex_code = str(hex_code).lstrip("#")
+    if len(hex_code) == 6:
+        r, g, b = tuple(int(hex_code[i:i+2], 16) for i in (0, 2, 4))
+    else:
+        r, g, b = (50, 50, 50)
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
+
 def _hex_to_rgb(hex_code, alpha=1.0):
-    hex_code = hex_code.lstrip("#")
+    hex_code = str(hex_code).lstrip("#")
     if len(hex_code) == 6:
         r, g, b = tuple(int(hex_code[i:i+2], 16) for i in (0, 2, 4))
     else:
         r, g, b = (50, 50, 50)
     return f"({r}, {g}, {b}, {alpha})"
+def _format_jersey_num(val):
+    if pd.isna(val) or val == "" or str(val).lower() == "nan":
+        return "S/N"
+    try:
+        return f"#{int(float(val))}"
+    except Exception:
+        return f"#{val}"
+
+
+def create_player_scouting_scatter(roster_df, team_name, primary_color="#002B49"):
+    """
+    Gráfico de dispersión para visoría (Scouting):
+    Eje X: Minutos por Partido (MPG)
+    Eje Y: Puntos por Partido (PPG)
+    Tamaño de burbuja: % de Uso (Usage Rate)
+    Color: Posición del jugador
+    """
+    df = roster_df.copy()
+    if df.empty:
+        return go.Figure()
+        
+    df["dorsal"] = df["jersey"].apply(_format_jersey_num)
+    df["titular_label"] = df["is_starter"].apply(lambda s: "Titular" if s else "Rotación")
+    
+    fig = px.scatter(
+        df,
+        x="mpg",
+        y="ppg",
+        size="usage_pct",
+        color="position",
+        hover_name="name",
+        hover_data={
+            "dorsal": True,
+            "position": True,
+            "titular_label": True,
+            "ppg": ":.1f",
+            "rpg": ":.1f",
+            "apg": ":.1f",
+            "mpg": ":.1f",
+            "usage_pct": ":.1f%",
+            "height_m": ":.2f",
+            "weight_kg": ":.0f"
+        },
+        labels={
+            "mpg": "Minutos por Partido (MPG)",
+            "ppg": "Puntos por Partido (PPG)",
+            "position": "Posición",
+            "usage_pct": "% de Uso",
+            "dorsal": "Dorsal",
+            "titular_label": "Rol",
+            "height_m": "Estatura (m)",
+            "weight_kg": "Peso (kg)"
+        },
+        title=f"<b>Mapa de Minutos vs Puntos: {team_name}</b>"
+    )
+    
+    # Líneas de referencia (media de minutos y puntos)
+    avg_mpg = df["mpg"].mean()
+    avg_ppg = df["ppg"].mean()
+    fig.add_vline(x=avg_mpg, line_dash="dash", line_color="#94A3B8", annotation_text="Media Minutos")
+    fig.add_hline(y=avg_ppg, line_dash="dash", line_color="#94A3B8", annotation_text="Media Puntos")
+    
+    fig.update_layout(
+        height=380,
+        margin=dict(l=40, r=20, t=50, b=40),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(248, 250, 252, 0.8)",
+        legend=dict(orientation="h", yanchor="bottom", y=-0.3, xanchor="center", x=0.5)
+    )
+    return fig
+
+
+def create_top_scorers_bar(roster_df, team_name, primary_color="#002B49"):
+    """
+    Gráfico de barras horizontales de los líderes anotadores del equipo.
+    """
+    df = roster_df.sort_values("ppg", ascending=True).tail(8).copy()
+    if df.empty:
+        return go.Figure()
+        
+    df["dorsal"] = df["jersey"].apply(_format_jersey_num)
+    df["label"] = df["name"] + " (" + df["dorsal"] + " · " + df["position"] + ")"
+    
+    fig = go.Figure(go.Bar(
+        x=df["ppg"],
+        y=df["label"],
+        orientation="h",
+        marker_color=primary_color,
+        text=df["ppg"].apply(lambda v: f"{v:.1f} PPG"),
+        textposition="inside",
+        insidetextanchor="middle"
+    ))
+    
+    fig.update_layout(
+        title=f"<b>Líderes Anotadores: {team_name}</b>",
+        title_font_size=13,
+        xaxis_title="Puntos por Partido (PPG)",
+        yaxis_title="",
+        height=380,
+        margin=dict(l=20, r=20, t=50, b=30),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(248, 250, 252, 0.8)"
+    )
+    return fig
+
+
+def create_player_radar_chart(player_row, team_df, team_color="#002B49"):
+    """
+    Gráfico polar (Radar) para el perfil individual de un jugador comparado con
+    el promedio de su equipo en 5 métricas clave.
+    """
+    categories = ["Puntos (PPG)", "Rebotes (RPG)", "Asistencias (APG)", "Minutos (MPG)", "% Uso (USG)"]
+    
+    # Benchmarks para normalizar a escala 0-100
+    benchmarks = {
+        "Puntos (PPG)": 25.0,
+        "Rebotes (RPG)": 10.0,
+        "Asistencias (APG)": 7.0,
+        "Minutos (MPG)": 35.0,
+        "% Uso (USG)": 35.0
+    }
+    
+    p_vals = [
+        min(100, (player_row["ppg"] / benchmarks["Puntos (PPG)"]) * 100),
+        min(100, (player_row["rpg"] / benchmarks["Rebotes (RPG)"]) * 100),
+        min(100, (player_row["apg"] / benchmarks["Asistencias (APG)"]) * 100),
+        min(100, (player_row["mpg"] / benchmarks["Minutos (MPG)"]) * 100),
+        min(100, (player_row["usage_pct"] / benchmarks["% Uso (USG)"]) * 100),
+    ]
+    # Cerrar polígono
+    p_vals.append(p_vals[0])
+    
+    # Promedios de equipo
+    t_avg_ppg = team_df["ppg"].mean()
+    t_avg_rpg = team_df["rpg"].mean()
+    t_avg_apg = team_df["apg"].mean()
+    t_avg_mpg = team_df["mpg"].mean()
+    t_avg_usg = team_df["usage_pct"].mean()
+    
+    t_vals = [
+        min(100, (t_avg_ppg / benchmarks["Puntos (PPG)"]) * 100),
+        min(100, (t_avg_rpg / benchmarks["Rebotes (RPG)"]) * 100),
+        min(100, (t_avg_apg / benchmarks["Asistencias (APG)"]) * 100),
+        min(100, (t_avg_mpg / benchmarks["Minutos (MPG)"]) * 100),
+        min(100, (t_avg_usg / benchmarks["% Uso (USG)"]) * 100),
+    ]
+    t_vals.append(t_vals[0])
+    
+    cat_closed = categories + [categories[0]]
+    
+    fig = go.Figure()
+    
+    # Equipo
+    fig.add_trace(go.Scatterpolar(
+        r=t_vals,
+        theta=cat_closed,
+        fill="toself",
+        name="Media Equipo",
+        line_color="#94A3B8",
+        fillcolor="rgba(148, 163, 184, 0.2)",
+        line=dict(dash="dot")
+    ))
+    
+    # Jugador
+    fig.add_trace(go.Scatterpolar(
+        r=p_vals,
+        theta=cat_closed,
+        fill="toself",
+        name=player_row["name"],
+        line_color=team_color,
+        fillcolor=_hex_to_rgba(team_color, 0.4)
+    ))
+    
+    dorsal_str = _format_jersey_num(player_row.get("jersey"))
+    fig.update_layout(
+        polar=dict(
+            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False),
+            angularaxis=dict(tickfont=dict(size=11, color="#334155"))
+        ),
+        title=f"<b>Huella Estadística: {player_row['name']} ({dorsal_str})</b>",
+        title_font_size=13,
+        showlegend=True,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
+        height=380,
+        margin=dict(l=40, r=40, t=50, b=40),
+        paper_bgcolor="rgba(0,0,0,0)"
+    )
+    return fig

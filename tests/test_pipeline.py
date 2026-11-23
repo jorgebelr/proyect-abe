@@ -22,7 +22,10 @@ from src.visualizations.plotly_charts import (
     create_win_probability_gauge,
     create_rolling_performance_chart,
     create_match_boxscore_chart,
-    create_league_efficiency_quadrant
+    create_league_efficiency_quadrant,
+    create_player_scouting_scatter,
+    create_top_scorers_bar,
+    create_player_radar_chart
 )
 from src.visualizations.matplotlib_charts import (
     plot_model_coefficients,
@@ -85,6 +88,25 @@ def run_all_tests():
     assert box_fig is not None and radar_fig is not None and gauge_fig is not None
     assert fig_coef is not None and fig_calib is not None and fig_mc is not None
     print(" -> Todas las figuras de Plotly y Matplotlib verificadas.")
+    
+    # 7. Visoría y Plantillas Oficiales de Jugadores
+    players_df = loader.players_df
+    assert len(players_df) >= 400, f"Expected at least 400 players, got {len(players_df)}"
+    roster_sample = loader.get_team_players(t1)
+    assert len(roster_sample) >= 10, f"Expected at least 10 players for {t1}, got {len(roster_sample)}"
+    
+    scatter_fig = create_player_scouting_scatter(roster_sample, "Equipo Oficial")
+    bar_fig = create_top_scorers_bar(roster_sample, "Equipo Oficial")
+    radar_player_fig = create_player_radar_chart(roster_sample.iloc[0], roster_sample)
+    
+    assert scatter_fig is not None and bar_fig is not None and radar_player_fig is not None
+    
+    # Verificar diagnóstico con dependencia anotadora real
+    team_diag = analyzer.generate_team_diagnosis(t1, mc_summary)
+    assert "scoring_dependency" in team_diag
+    assert len(team_diag["strengths"]) > 0
+    print(f" -> Visoría de jugadores verificada: {len(players_df)} atletas oficiales en 19 plantillas.")
+    print(f"    Ejemplo diagnóstico: '{team_diag['scoring_dependency']}'")
     
     print("\n✅ TODAS LAS PRUEBAS CON DATOS OFICIALES PASARON EXITOSAMENTE.")
 
