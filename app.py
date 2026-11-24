@@ -46,99 +46,137 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Estilos CSS modernos adaptables a modo claro y nocturno
+# Estilos CSS adaptables automáticamente al modo del sistema (Claro y Nocturno)
 st.markdown("""
 <style>
+    /* Tipografía y encabezados base */
     .header-container {
-        padding: 10px 0 16px 0;
+        padding: 8px 0 16px 0;
         border-bottom: 1px solid rgba(148, 163, 184, 0.25);
         margin-bottom: 20px;
     }
     .header-title {
         font-size: 2.1rem;
         font-weight: 800;
-        color: var(--text-color, #F8FAFC);
-        margin: 0;
         letter-spacing: -0.5px;
+        margin: 0;
     }
     .header-subtitle {
         font-size: 0.95rem;
-        color: var(--text-color, #94A3B8);
-        opacity: 0.85;
         margin-top: 4px;
+        opacity: 0.85;
     }
-    .filter-card {
-        background-color: rgba(148, 163, 184, 0.08);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 10px;
-        padding: 16px 20px;
-        margin-bottom: 22px;
+
+    /* Adaptación MODO OSCURO (sistema) */
+    @media (prefers-color-scheme: dark) {
+        .header-title { color: #F8FAFC !important; }
+        .header-subtitle { color: #94A3B8 !important; }
+        
+        .filter-card, .match-scoreboard-card, .team-profile-banner, .player-detail-card {
+            background-color: rgba(30, 41, 59, 0.72) !important;
+            border: 1px solid rgba(148, 163, 184, 0.25) !important;
+            color: #F8FAFC !important;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
+        }
+        .score-badge-finished {
+            background-color: rgba(34, 197, 94, 0.2) !important;
+            color: #4ADE80 !important;
+            border: 1px solid rgba(34, 197, 94, 0.4) !important;
+        }
+        .score-badge-scheduled {
+            background-color: rgba(59, 130, 246, 0.2) !important;
+            color: #60A5FA !important;
+            border: 1px solid rgba(59, 130, 246, 0.4) !important;
+        }
+        .ai-box {
+            background-color: rgba(34, 197, 94, 0.12) !important;
+            border-left: 5px solid #22C55E !important;
+            border: 1px solid rgba(34, 197, 94, 0.3) !important;
+            border-left-width: 5px !important;
+            color: #F8FAFC !important;
+        }
+        .ai-chart-note {
+            background-color: rgba(59, 130, 246, 0.10) !important;
+            border-left: 4px solid #3B82F6 !important;
+            border: 1px solid rgba(59, 130, 246, 0.25) !important;
+            border-left-width: 4px !important;
+            color: #F1F5F9 !important;
+        }
+        .stat-mini-box {
+            background: rgba(15, 23, 42, 0.6) !important;
+            border: 1px solid rgba(148, 163, 184, 0.2) !important;
+            color: #F8FAFC !important;
+        }
+        .score-text {
+            color: #F8FAFC !important;
+        }
     }
-    .team-profile-banner {
-        background: linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.85));
-        border: 1px solid rgba(148, 163, 184, 0.28);
-        border-radius: 12px;
-        padding: 22px;
-        margin-bottom: 25px;
-        backdrop-filter: blur(8px);
+
+    /* Adaptación MODO CLARO (sistema) */
+    @media (prefers-color-scheme: light) {
+        .header-title { color: #0F172A !important; }
+        .header-subtitle { color: #475569 !important; }
+        
+        .filter-card, .match-scoreboard-card, .team-profile-banner, .player-detail-card {
+            background-color: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            color: #0F172A !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+        }
+        .score-badge-finished {
+            background-color: #DCFCE7 !important;
+            color: #166534 !important;
+            border: 1px solid #BBF7D0 !important;
+        }
+        .score-badge-scheduled {
+            background-color: #DBEAFE !important;
+            color: #1E40AF !important;
+            border: 1px solid #BFDBFE !important;
+        }
+        .ai-box {
+            background-color: #F0FDF4 !important;
+            border-left: 5px solid #22C55E !important;
+            border: 1px solid #BBF7D0 !important;
+            border-left-width: 5px !important;
+            color: #0F172A !important;
+        }
+        .ai-chart-note {
+            background-color: #EFF6FF !important;
+            border-left: 4px solid #3B82F6 !important;
+            border: 1px solid #BFDBFE !important;
+            border-left-width: 4px !important;
+            color: #1E3A8A !important;
+        }
+        .stat-mini-box {
+            background: #F8FAFC !important;
+            border: 1px solid #E2E8F0 !important;
+            color: #0F172A !important;
+        }
+        .score-text {
+            color: #0F172A !important;
+        }
     }
-    .match-scoreboard-card {
-        background-color: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        border-radius: 12px;
-        padding: 22px;
-        margin-bottom: 22px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-    }
-    .score-badge-finished {
-        background-color: rgba(34, 197, 94, 0.18);
-        color: #4ADE80;
-        border: 1px solid rgba(34, 197, 94, 0.35);
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        display: inline-block;
-    }
-    .score-badge-scheduled {
-        background-color: rgba(59, 130, 246, 0.18);
-        color: #60A5FA;
-        border: 1px solid rgba(59, 130, 246, 0.35);
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        display: inline-block;
-    }
-    .ai-box {
-        background-color: rgba(34, 197, 94, 0.10);
-        border-left: 5px solid #22C55E;
-        border: 1px solid rgba(34, 197, 94, 0.3);
-        border-left-width: 5px;
-        padding: 18px 22px;
-        border-radius: 8px;
-        margin-top: 15px;
-        margin-bottom: 20px;
-        color: var(--text-color, #F8FAFC);
-    }
-    .ai-chart-note {
-        background-color: rgba(59, 130, 246, 0.08);
-        border-left: 4px solid #3B82F6;
-        border-radius: 6px;
-        padding: 12px 16px;
-        margin-top: 10px;
-        margin-bottom: 22px;
-        border: 1px solid rgba(59, 130, 246, 0.2);
-        border-left-width: 4px;
-    }
+
     .ai-tag {
         display: inline-block;
         font-size: 0.78rem;
         font-weight: 700;
-        color: #60A5FA;
         letter-spacing: 0.5px;
         text-transform: uppercase;
-        margin-bottom: 4px;
+        margin-bottom: 6px;
+    }
+    .score-badge-finished, .score-badge-scheduled {
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        display: inline-block;
+    }
+    .ai-chart-note {
+        padding: 14px 18px;
+        border-radius: 8px;
+        margin-top: 12px;
+        margin-bottom: 22px;
     }
     .stTabs [data-baseweb="tab-list"] {
         gap: 10px;
@@ -152,21 +190,32 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
-def render_ai_chart_note(explanation_text, key_id=None):
-    """Renderiza una tarjeta de síntesis explicativa de la IA con efecto de streaming."""
-    st.markdown("""
-    <div class="ai-chart-note">
-        <span class="ai-tag">💡 Diagnóstico IA de la Gráfica</span>
-    """, unsafe_allow_html=True)
+def render_ai_interactive_button(button_label, explanation_text, key_id, button_type="secondary"):
+    """
+    Renderiza un botón oprimible para que el usuario decida si ver o no el resumen de la IA.
+    Al presionarlo, se activa y muestra el contenido con la animación de streaming.
+    """
+    state_key = f"state_ai_btn_{key_id}"
     
-    def stream_words():
-        words = explanation_text.split(" ")
-        for w in words:
-            yield w + " "
-            time.sleep(0.010)
+    col_btn, col_space = st.columns([4, 6])
+    with col_btn:
+        if st.button(button_label, key=key_id, type=button_type, use_container_width=True):
+            st.session_state[state_key] = True
             
-    st.write_stream(stream_words)
-    st.markdown("</div>", unsafe_allow_html=True)
+    if st.session_state.get(state_key, False):
+        st.markdown("""
+        <div class="ai-chart-note">
+            <span class="ai-tag">💡 Diagnóstico IA de la Gráfica</span>
+        """, unsafe_allow_html=True)
+        
+        def stream_words():
+            words = explanation_text.split(" ")
+            for w in words:
+                yield w + " "
+                time.sleep(0.010)
+                
+        st.write_stream(stream_words)
+        st.markdown("</div>", unsafe_allow_html=True)
 
 
 @st.cache_resource
@@ -204,41 +253,6 @@ st.markdown("""
     </div>
 </div>
 """, unsafe_allow_html=True)
-
-# FICHA TÉCNICA Y EXPLICACIÓN PARA PRESENTACIÓN ACADÉMICA
-with st.expander("ℹ️ Ficha Técnica y Explicación del Proyecto (Presentación Académica)", expanded=False):
-    st.markdown("""
-    ### Presentación Ejecutiva y Académica del Proyecto
-    **Estudiante:** Jorge Alejandro Beltrán Rosales  
-    **Docente:** David Martín Corral Calvo  
-    **Asignatura:** Desarrollo de aplicaciones para la visualización de datos — Grado en Ingeniería  
-    **Universidad Pontificia Comillas - ICAI**  
-
-    ---
-
-    #### 1. Justificación y Propuesta de Valor
-    La **Liga ABE (División I)** reúne a las 19 universidades de mayor nivel competitivo en México. Históricamente, los cuerpos técnicos y visores han tomado decisiones tácticas con hojas de anotación básicas. Este proyecto construye una solución integral de analítica avanzada que:
-    1. **Sistematiza el scouting y preparación de partidos:** Contrasta estilos de juego a través de los *Four Factors de Dean Oliver* (tiro efectivo eFG%, pérdidas, rebote ofensivo y tiro libre) y el *Net Rating* estandarizado por 100 posesiones.
-    2. **Aporta rigor probabilístico sin cajas negras:** Incorpora una Regresión Logística interpretable donde cada variable tiene un peso medible (*Odds Ratio* $e^\beta$), respaldado por curvas de calibración probabilística (*Reliability Diagram*) y análisis ROC.
-    3. **Proyecta el cierre de temporada con Monte Carlo:** Simula 400 iteraciones estocásticas de todo el calendario restante para cuantificar probabilidades matemáticas de clasificar al torneo final (**'Los Ocho Grandes'**, puestos 1º a 8º) o el riesgo de **descenso a División II** (puestos 18º y 19º).
-
-    ---
-
-    #### 2. Cumplimiento de los Requisitos de Evaluación del Docente
-    - **Requisito 1 (Python con Plotly):** Gráficos interactivos multidimensionales: radar polar táctico de 6 factores, termómetro de probabilidad de victoria con intervalo de confianza al 90%, evolución temporal con medias móviles a 5 partidos, cuadrante de eficiencia ofensiva vs defensiva y mapas de dispersión de visoría (MPG vs PPG vs USG%).
-    - **Requisito 2 (Visualizaciones Matplotlib para Modelado):** Panel dedicado con figuras académicas en modo oscuro/claro:
-      - Coeficientes estandarizados y Razón de Momios (*Odds Ratios* $e^\beta$).
-      - Diagnóstico de calibración probabilística (Brier Score) y Curva ROC (AUC).
-      - Histograma y curvas de densidad estocástica de Monte Carlo con franjas de zonas críticas (Ocho Grandes, Permanencia y Descenso).
-    - **Requisito 3 (Interacción en 2 a 3 pasos):** Barra interactiva para seleccionar fecha del calendario (con número de día, mes en letra y año), seleccionar el encuentro oficial programado o configurar un duelo personalizado en tiempo real.
-
-    ---
-
-    #### 3. Fuentes de Datos Oficiales y Depuración de Cuerpo Técnico
-    - **Extracción directa:** Conectado con la plataforma oficial de la Liga ABE y **Genius Sports** (Competición 49738: *ABE Varonil División I 2026-27*).
-    - **Depuración rigurosa:** Se filtró y excluyó el 100% de los 121 integrantes de cuerpos técnicos (entrenadores, asistentes, fisioterapeutas, médicos y delegados) que previamente se mezclaban en los registros, consolidando una base de datos limpia de **313 estudiantes-atletas oficiales** con estadísticas avanzadas de temporada.
-    - **Recolección automatizada:** Algoritmo de comprobación automática al inicio del sistema (`auto_sync_if_needed`) con arquitectura lista para cron diario.
-    """)
 
 # -------------------------------------------------------------
 # TIRA SUPERIOR DE PESTAÑAS (NAVEGACIÓN PRINCIPAL)
@@ -333,24 +347,24 @@ with tab_encuentro:
     home_stats = standings_df[standings_df["team_id"] == home_id].iloc[0]
     away_stats = standings_df[standings_df["team_id"] == away_id].iloc[0]
 
-    # TARJETA PRINCIPAL DEL PARTIDO (ADAPTADA A MODO NOCTURNO)
+    # TARJETA PRINCIPAL DEL PARTIDO (ADAPTADA A MODO CLARO Y OSCURO)
     st.markdown(f"""
     <div class="match-scoreboard-card">
         <div style="text-align: center; margin-bottom: 12px;">
-            <span style="font-size: 0.88rem; color: #94A3B8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">FECHA DEL ENCUENTRO: {selected_date_display}</span><br>
+            <span style="font-size: 0.88rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8;">FECHA DEL ENCUENTRO: {selected_date_display}</span><br>
             {"<span class='score-badge-finished'>PARTIDO FINALIZADO</span>" if match_status == 'FINISHED' else "<span class='score-badge-scheduled'>PARTIDO PROGRAMADO</span>"}
         </div>
         <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap;">
             <div style="text-align: center; flex: 1; min-width: 200px;">
-                <h2 style="color: {home_team['primary_color'] if home_team['primary_color'] != '#000000' else '#38BDF8'}; margin: 0; font-size: 1.7rem;">{home_team['name']}</h2>
-                <span style="font-size: 0.88rem; color: #94A3B8;">Local · Posición {home_stats['Pos']}º ({home_stats['W']}-{home_stats['L']})</span>
+                <h2 style="color: {home_team['primary_color'] if home_team['primary_color'] != '#000000' else '#2563EB'}; margin: 0; font-size: 1.7rem;">{home_team['name']}</h2>
+                <span style="font-size: 0.88rem; opacity: 0.8;">Local · Posición {home_stats['Pos']}º ({home_stats['W']}-{home_stats['L']})</span>
             </div>
             <div style="text-align: center; padding: 0 25px;">
-                {f"<div style='font-size: 2.8rem; font-weight: 900; color: var(--text-color, #F8FAFC);'>{int(current_match['home_score'])} - {int(current_match['away_score'])}</div><span style='color: #94A3B8; font-size: 0.85rem;'>Marcador Final</span>" if match_status == 'FINISHED' else "<div style='font-size: 2.2rem; font-weight: 800; color: #64748B;'>VS</div><span style='color: #94A3B8; font-size: 0.85rem;'>Por Disputarse</span>"}
+                {f"<div class='score-text' style='font-size: 2.8rem; font-weight: 900;'>{int(current_match['home_score'])} - {int(current_match['away_score'])}</div><span style='font-size: 0.85rem; opacity: 0.8;'>Marcador Final</span>" if match_status == 'FINISHED' else "<div style='font-size: 2.2rem; font-weight: 800; opacity: 0.6;'>VS</div><span style='font-size: 0.85rem; opacity: 0.8;'>Por Disputarse</span>"}
             </div>
             <div style="text-align: center; flex: 1; min-width: 200px;">
-                <h2 style="color: {away_team['primary_color'] if away_team['primary_color'] != '#000000' else '#F43F5E'}; margin: 0; font-size: 1.7rem;">{away_team['name']}</h2>
-                <span style="font-size: 0.88rem; color: #94A3B8;">Visitante · Posición {away_stats['Pos']}º ({away_stats['W']}-{away_stats['L']})</span>
+                <h2 style="color: {away_team['primary_color'] if away_team['primary_color'] != '#000000' else '#DC2626'}; margin: 0; font-size: 1.7rem;">{away_team['name']}</h2>
+                <span style="font-size: 0.88rem; opacity: 0.8;">Visitante · Posición {away_stats['Pos']}º ({away_stats['W']}-{away_stats['L']})</span>
             </div>
         </div>
     </div>
@@ -398,7 +412,7 @@ with tab_encuentro:
         if match_status == "FINISHED":
             diag = analyzer.generate_match_conclusion(current_match)
             st.markdown(f"### Conclusión Táctica del Partido (Post-Game)")
-            st.markdown(f"**Vencedor:** <b style='color:#4ADE80;'>{diag['winner_name']}</b> por diferencia de {diag['margin']} puntos.", unsafe_allow_html=True)
+            st.markdown(f"**Vencedor:** <b>{diag['winner_name']}</b> por diferencia de {diag['margin']} puntos.", unsafe_allow_html=True)
             
             # Efecto typewriter / streaming de la síntesis
             def stream_text():
@@ -431,7 +445,7 @@ with tab_encuentro:
     st.markdown("---")
 
     # ---------------------------------------------------------
-    # SECCIÓN DE VISUALIZACIONES INTERACTIVAS (PLOTLY) CON RESUMEN IA
+    # SECCIÓN DE VISUALIZACIONES INTERACTIVAS (PLOTLY) CON BOTÓN IA
     # ---------------------------------------------------------
     if match_status == "FINISHED":
         st.subheader("Estadísticas Oficiales y Desglose del Partido (Plotly)")
@@ -444,9 +458,9 @@ with tab_encuentro:
                 home_team["primary_color"],
                 away_team["primary_color"]
             )
-            st.plotly_chart(box_fig, use_container_width=True)
-            exp_box = f"En este enfrentamiento, {current_match['home_name']} ({current_match['home_score']} pts) y {current_match['away_name']} ({current_match['away_score']} pts) definieron el choque mediante la eficacia en tiro y el control de rebotes en segundas oportunidades."
-            render_ai_chart_note(exp_box, key_id="box_note")
+            st.plotly_chart(box_fig, use_container_width=True, theme="streamlit")
+            exp_box = f"En este enfrentamiento oficial, {current_match['home_name']} ({current_match['home_score']} pts) y {current_match['away_name']} ({current_match['away_score']} pts) definieron el choque mediante la eficacia en tiro y el control de rebotes en segundas oportunidades."
+            render_ai_interactive_button("💡 Ver Análisis IA del Partido", exp_box, key_id="btn_ai_box")
             
         with col_radar:
             radar_fig = create_radar_comparison(
@@ -457,9 +471,9 @@ with tab_encuentro:
                 home_team["primary_color"],
                 away_team["primary_color"]
             )
-            st.plotly_chart(radar_fig, use_container_width=True)
+            st.plotly_chart(radar_fig, use_container_width=True, theme="streamlit")
             exp_radar = analyzer.explain_chart_radar(home_team["short_name"], away_team["short_name"], home_stats, away_stats)
-            render_ai_chart_note(exp_radar, key_id="radar_note_fin")
+            render_ai_interactive_button("💡 Ver Análisis IA del Radar Táctico", exp_radar, key_id="btn_ai_radar_fin")
     else:
         st.subheader("Pronóstico Probabilístico y Radar Táctico (Plotly)")
         pred = predictor.predict_matchup(home_id, away_id, standings_df)
@@ -472,11 +486,11 @@ with tab_encuentro:
                 home_team["primary_color"],
                 away_team["primary_color"]
             )
-            st.plotly_chart(gauge_fig, use_container_width=True)
+            st.plotly_chart(gauge_fig, use_container_width=True, theme="streamlit")
             ci = pred["ci_90"]
             st.info(f"**Intervalo de confianza 90%:** [{ci[0]}% - {ci[1]}%] para victoria local | **Spread proyectado:** {pred['expected_point_margin']:+.1f} pts")
             exp_gauge = f"El modelo de Regresión Logística proyecta una probabilidad de victoria del {pred['home_prob_pct']}% para {home_team['short_name']} (con margen estimado de {abs(pred['expected_point_margin']):.1f} puntos). El factor localía compensa el diferencial de posesiones."
-            render_ai_chart_note(exp_gauge, key_id="gauge_note")
+            render_ai_interactive_button("💡 Ver Análisis IA del Pronóstico", exp_gauge, key_id="btn_ai_gauge")
             
         with col_radar:
             radar_fig = create_radar_comparison(
@@ -487,9 +501,9 @@ with tab_encuentro:
                 home_team["primary_color"],
                 away_team["primary_color"]
             )
-            st.plotly_chart(radar_fig, use_container_width=True)
+            st.plotly_chart(radar_fig, use_container_width=True, theme="streamlit")
             exp_radar = analyzer.explain_chart_radar(home_team["short_name"], away_team["short_name"], home_stats, away_stats)
-            render_ai_chart_note(exp_radar, key_id="radar_note_sched")
+            render_ai_interactive_button("💡 Ver Análisis IA del Radar Táctico", exp_radar, key_id="btn_ai_radar_sched")
 
     # Fila adicional: Evolución temporal de 5 juegos y Cuadrante de la liga
     col_roll, col_quad = st.columns([6, 6])
@@ -503,16 +517,16 @@ with tab_encuentro:
             home_team["short_name"], away_team["short_name"],
             home_team["primary_color"], away_team["primary_color"]
         )
-        st.plotly_chart(roll_fig, use_container_width=True)
+        st.plotly_chart(roll_fig, use_container_width=True, theme="streamlit")
         exp_roll = analyzer.explain_chart_rolling(home_team["short_name"], away_team["short_name"], history_h, history_a)
-        render_ai_chart_note(exp_roll, key_id="roll_note")
+        render_ai_interactive_button("💡 Ver Análisis IA de Inercia Reciente", exp_roll, key_id="btn_ai_roll")
         
     with col_quad:
         st.subheader("Cuadrante de Eficiencia en la Liga (Plotly)")
         quad_fig = create_league_efficiency_quadrant(standings_df, home_id, away_id)
-        st.plotly_chart(quad_fig, use_container_width=True)
+        st.plotly_chart(quad_fig, use_container_width=True, theme="streamlit")
         exp_quad = analyzer.explain_chart_quadrant(home_team["short_name"], away_team["short_name"], standings_df, home_id, away_id)
-        render_ai_chart_note(exp_quad, key_id="quad_note")
+        render_ai_interactive_button("💡 Ver Análisis IA del Cuadrante", exp_quad, key_id="btn_ai_quad")
 
 
 # =============================================================
@@ -540,55 +554,59 @@ with tab_modelado:
     team_mc_data = mc_summary[mc_summary["team_id"] == t_id_mc].iloc[0]
     
     # TARJETA PERFIL DE EQUIPO
-    p_color = team_obj_mc.get("primary_color", "#3B82F6")
+    p_color = team_obj_mc.get("primary_color", "#2563EB")
     if p_color == "#000000":
-        p_color = "#38BDF8"
+        p_color = "#2563EB"
         
     st.markdown(f"""
     <div class="team-profile-banner" style="border-left: 6px solid {p_color};">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
             <div>
-                <span style="font-size:0.8rem; letter-spacing:1px; text-transform:uppercase; color:#94A3B8;">Perfil de Equipo Seleccionado</span>
+                <span style="font-size:0.8rem; letter-spacing:1px; text-transform:uppercase; opacity:0.8;">Perfil de Equipo Seleccionado</span>
                 <h2 style="color:{p_color}; margin:2px 0 6px 0; font-size:1.8rem;">{team_obj_mc['name']}</h2>
-                <span style="font-size:0.92rem; color:#CBD5E1;">
+                <span style="font-size:0.92rem; opacity:0.85;">
                     División I Varonil · <b>Posición Actual: {team_stats_mc['Pos']}º</b> | Récord: <b>{team_stats_mc['W']}G - {team_stats_mc['L']}P</b> | PCT: <b>{team_stats_mc['PCT']*100:.1f}%</b>
                 </span>
             </div>
             <div style="text-align:right;">
-                <span style="background:rgba(59,130,246,0.18); color:#60A5FA; padding:6px 14px; border-radius:20px; font-weight:700; font-size:0.85rem;">
+                <span style="background:rgba(59,130,246,0.18); color:#2563EB; padding:6px 14px; border-radius:20px; font-weight:700; font-size:0.85rem; border:1px solid rgba(59,130,246,0.3);">
                     Net Rating: {team_stats_mc['Net_Rating']:+.1f}
                 </span>
             </div>
         </div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-top:14px; text-align:center;">
-            <div style="background:rgba(255,255,255,0.03); padding:8px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
-                <span style="font-size:0.75rem; color:#94A3B8;">OFENSIVA</span>
+            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
+                <span style="font-size:0.75rem; opacity:0.8;">OFENSIVA</span>
                 <div style="font-weight:700; font-size:1.05rem;">{team_stats_mc['Off_Rating']:.1f}</div>
-                <span style="font-size:0.7rem; color:#64748B;">pts / 100 pos</span>
+                <span style="font-size:0.7rem; opacity:0.7;">pts / 100 pos</span>
             </div>
-            <div style="background:rgba(255,255,255,0.03); padding:8px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
-                <span style="font-size:0.75rem; color:#94A3B8;">DEFENSIVA</span>
+            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
+                <span style="font-size:0.75rem; opacity:0.8;">DEFENSIVA</span>
                 <div style="font-weight:700; font-size:1.05rem;">{team_stats_mc['Def_Rating']:.1f}</div>
-                <span style="font-size:0.7rem; color:#64748B;">permitidos / 100</span>
+                <span style="font-size:0.7rem; opacity:0.7;">permitidos / 100</span>
             </div>
-            <div style="background:rgba(255,255,255,0.03); padding:8px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
-                <span style="font-size:0.75rem; color:#94A3B8;">POS. PROYECTADA</span>
-                <div style="font-weight:700; font-size:1.05rem; color:#60A5FA;">{team_mc_data['mean_pos']:.1f}ª</div>
-                <span style="font-size:0.7rem; color:#64748B;">Monte Carlo (IC 90%)</span>
+            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
+                <span style="font-size:0.75rem; opacity:0.8;">POS. PROYECTADA</span>
+                <div style="font-weight:700; font-size:1.05rem; color:#2563EB;">{team_mc_data['mean_pos']:.1f}ª</div>
+                <span style="font-size:0.7rem; opacity:0.7;">Monte Carlo (IC 90%)</span>
             </div>
-            <div style="background:rgba(255,255,255,0.03); padding:8px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
-                <span style="font-size:0.75rem; color:#94A3B8;">OCHO GRANDES</span>
-                <div style="font-weight:700; font-size:1.05rem; color:#4ADE80;">{team_mc_data['playoff_prob']}%</div>
-                <span style="font-size:0.7rem; color:#64748B;">Puestos 1º al 8º</span>
+            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
+                <span style="font-size:0.75rem; opacity:0.8;">OCHO GRANDES</span>
+                <div style="font-weight:700; font-size:1.05rem; color:#16A34A;">{team_mc_data['playoff_prob']}%</div>
+                <span style="font-size:0.7rem; opacity:0.7;">Puestos 1º al 8º</span>
             </div>
-            <div style="background:rgba(255,255,255,0.03); padding:8px; border-radius:6px; border:1px solid rgba(148,163,184,0.15);">
-                <span style="font-size:0.75rem; color:#94A3B8;">RIESGO DESCENSO</span>
-                <div style="font-weight:700; font-size:1.05rem; color:{'#EF4444' if team_mc_data['relegation_prob'] > 25 else '#94A3B8'};">{team_mc_data['relegation_prob']}%</div>
-                <span style="font-size:0.7rem; color:#64748B;">Últimos 2 puestos</span>
+            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
+                <span style="font-size:0.75rem; opacity:0.8;">RIESGO DESCENSO</span>
+                <div style="font-weight:700; font-size:1.05rem; color:{'#DC2626' if team_mc_data['relegation_prob'] > 25 else 'inherit'};">{team_mc_data['relegation_prob']}%</div>
+                <span style="font-size:0.7rem; opacity:0.7;">Últimos 2 puestos</span>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
+    
+    # Botón IA para la proyección del equipo seleccionado
+    exp_team_profile = analyzer.explain_chart_monte_carlo(team_model_select, team_mc_data)
+    render_ai_interactive_button(f"🤖 Ver Diagnóstico IA de Proyección para {team_obj_mc['short_name']}", exp_team_profile, key_id="btn_ai_profile_proj", button_type="primary")
     
     m = predictor.metrics
     c1, c2, c3, c4 = st.columns(4)
@@ -604,10 +622,10 @@ with tab_modelado:
     fig_coef = plot_model_coefficients(predictor)
     st.pyplot(fig_coef)
     
-    # Resumen IA de Coeficientes
+    # Botón interactivo IA para Coeficientes
     coef_summary_df = predictor.get_coefficients_summary()
     exp_coef = analyzer.explain_chart_coefficients(coef_summary_df)
-    render_ai_chart_note(exp_coef, key_id="coef_note")
+    render_ai_interactive_button("💡 Ver Explicación IA de Coeficientes", exp_coef, key_id="btn_ai_coef")
     
     with st.expander("Ver tabla completa de Odds Ratios y significancia"):
         st.dataframe(coef_summary_df, use_container_width=True)
@@ -620,9 +638,9 @@ with tab_modelado:
     fig_calib = plot_model_calibration_and_roc(predictor)
     st.pyplot(fig_calib)
     
-    # Resumen IA de Calibración y ROC
+    # Botón interactivo IA para Calibración y ROC
     exp_calib = analyzer.explain_chart_calibration_roc(predictor.metrics)
-    render_ai_chart_note(exp_calib, key_id="calib_note")
+    render_ai_interactive_button("💡 Ver Explicación IA de Calibración y ROC", exp_calib, key_id="btn_ai_calib")
     
     st.markdown("---")
     
@@ -633,32 +651,32 @@ with tab_modelado:
     fig_mc = plot_monte_carlo_distribution(mc_positions, team_model_select, t_id_mc, p_color)
     st.pyplot(fig_mc)
     
-    # Resumen IA de Monte Carlo
+    # Botón interactivo IA para Monte Carlo
     exp_mc = analyzer.explain_chart_monte_carlo(team_model_select, team_mc_data)
-    render_ai_chart_note(exp_mc, key_id="mc_note")
+    render_ai_interactive_button(f"💡 Ver Explicación IA de Simulación Monte Carlo", exp_mc, key_id="btn_ai_mc")
     
     p1, p2, p3 = st.columns(3)
     p1.markdown(f"""
     <div style="background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); padding:12px; border-radius:8px; text-align:center;">
-        <span style="color:#4ADE80; font-size:0.85em; font-weight:600;">CLASIFICACIÓN 'OCHO GRANDES'</span>
-        <h2 style="color:#4ADE80; margin:4px 0;">{team_mc_data['playoff_prob']}%</h2>
-        <span style="font-size:0.8em; color:#94A3B8;">Puestos 1º al 8º</span>
+        <span style="color:#16A34A; font-size:0.85em; font-weight:600;">CLASIFICACIÓN 'OCHO GRANDES'</span>
+        <h2 style="color:#16A34A; margin:4px 0;">{team_mc_data['playoff_prob']}%</h2>
+        <span style="font-size:0.8em; opacity:0.8;">Puestos 1º al 8º</span>
     </div>
     """, unsafe_allow_html=True)
     
     p2.markdown(f"""
     <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); padding:12px; border-radius:8px; text-align:center;">
-        <span style="color:#FBBF24; font-size:0.85em; font-weight:600;">PERMANENCIA DIVISIÓN I</span>
-        <h2 style="color:#FBBF24; margin:4px 0;">{team_mc_data['safe_prob']}%</h2>
-        <span style="font-size:0.8em; color:#94A3B8;">Puestos 9º al 17º</span>
+        <span style="color:#D97706; font-size:0.85em; font-weight:600;">PERMANENCIA DIVISIÓN I</span>
+        <h2 style="color:#D97706; margin:4px 0;">{team_mc_data['safe_prob']}%</h2>
+        <span style="font-size:0.8em; opacity:0.8;">Puestos 9º al 17º</span>
     </div>
     """, unsafe_allow_html=True)
     
     p3.markdown(f"""
     <div style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); padding:12px; border-radius:8px; text-align:center;">
-        <span style="color:#F87171; font-size:0.85em; font-weight:600;">RIESGO DE DESCENSO A DIV. II</span>
-        <h2 style="color:#F87171; margin:4px 0;">{team_mc_data['relegation_prob']}%</h2>
-        <span style="font-size:0.8em; color:#94A3B8;">Últimos 2 puestos</span>
+        <span style="color:#DC2626; font-size:0.85em; font-weight:600;">RIESGO DE DESCENSO A DIV. II</span>
+        <h2 style="color:#DC2626; margin:4px 0;">{team_mc_data['relegation_prob']}%</h2>
+        <span style="font-size:0.8em; opacity:0.8;">Últimos 2 puestos</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -689,22 +707,36 @@ with tab_tabla:
     t_id_diag = dict(zip(teams_df["name"], teams_df["id"]))[team_diag_name]
     team_diag = analyzer.generate_team_diagnosis(t_id_diag, mc_summary)
     
-    st.markdown(f"""
-    <div class="ai-box">
-        <h4 style="margin-top:0;">Diagnóstico Integral: {team_diag_name}</h4>
-        <p style="font-size:1.02rem; line-height:1.6;">{team_diag['summary_text']}</p>
-    </div>
-    """, unsafe_allow_html=True)
-    
-    col_s, col_w = st.columns(2)
-    with col_s:
-        st.markdown("##### Fortalezas Cuantitativas:")
-        for s in team_diag["strengths"]:
-            st.markdown(f"- {s}")
-    with col_w:
-        st.markdown("##### Áreas Vulnerables / Debilidades:")
-        for w in team_diag["weaknesses"]:
-            st.markdown(f"- {w}")
+    # Botón interactivo para ver la opinión de la IA
+    diag_state_key = f"state_diag_{t_id_diag}"
+    col_d_btn, col_d_hint = st.columns([4, 6])
+    with col_d_btn:
+        if st.button(f"🤖 Generar Diagnóstico IA para {team_diag_name}", key=f"btn_diag_{t_id_diag}", type="primary", use_container_width=True):
+            st.session_state[diag_state_key] = True
+            
+    if st.session_state.get(diag_state_key, False):
+        st.markdown(f"""
+        <div class="ai-box">
+            <h4 style="margin-top:0;">Diagnóstico Integral: {team_diag_name}</h4>
+        """, unsafe_allow_html=True)
+        
+        def stream_diag_words():
+            for w in team_diag["summary_text"].split(" "):
+                yield w + " "
+                time.sleep(0.010)
+                
+        st.write_stream(stream_diag_words)
+        st.markdown("</div>", unsafe_allow_html=True)
+        
+        col_s, col_w = st.columns(2)
+        with col_s:
+            st.markdown("##### Fortalezas Cuantitativas:")
+            for s in team_diag["strengths"]:
+                st.markdown(f"- {s}")
+        with col_w:
+            st.markdown("##### Áreas Vulnerables / Debilidades:")
+            for w in team_diag["weaknesses"]:
+                st.markdown(f"- {w}")
 
 
 # =============================================================
@@ -774,9 +806,9 @@ with tab_visorias:
                 team_obj_scout["short_name"],
                 team_obj_scout["primary_color"]
             )
-            st.plotly_chart(scatter_fig, use_container_width=True)
+            st.plotly_chart(scatter_fig, use_container_width=True, theme="streamlit")
             exp_scat = analyzer.explain_chart_scouting_scatter(team_obj_scout["short_name"], roster)
-            render_ai_chart_note(exp_scat, key_id="scat_note")
+            render_ai_interactive_button("💡 Ver Análisis IA de Minutos vs Puntos", exp_scat, key_id="btn_ai_scat")
             
         with col_bar:
             bar_fig = create_top_scorers_bar(
@@ -784,9 +816,9 @@ with tab_visorias:
                 team_obj_scout["short_name"],
                 team_obj_scout["primary_color"]
             )
-            st.plotly_chart(bar_fig, use_container_width=True)
+            st.plotly_chart(bar_fig, use_container_width=True, theme="streamlit")
             exp_top = f"Ranking de máximos referentes de {team_obj_scout['short_name']} en puntos por juego (PPG). Los dos máximos anotadores asumen el mayor volumen de posesiones finales del esquema ofensivo."
-            render_ai_chart_note(exp_top, key_id="top_note")
+            render_ai_interactive_button("💡 Ver Análisis IA de Referentes Anotadores", exp_top, key_id="btn_ai_top")
             
         st.markdown("---")
         
@@ -855,9 +887,9 @@ with tab_visorias:
                 full_roster,
                 team_obj_scout["primary_color"]
             )
-            st.plotly_chart(radar_fig, use_container_width=True)
+            st.plotly_chart(radar_fig, use_container_width=True, theme="streamlit")
             exp_p_radar = f"Perfil polar del atleta {player_data['name']} comparado con la media de su equipo. Evalúa la distribución de minutos, capacidad resolutiva de tiro y presencia en tablero."
-            render_ai_chart_note(exp_p_radar, key_id="p_radar_note")
+            render_ai_interactive_button(f"💡 Ver Análisis IA de la Huella Estadística", exp_p_radar, key_id=f"btn_ai_prad_{player_data['player_id']}")
             
         with c_card:
             p_dorsal = format_dorsal_table(player_data.get("jersey"))
@@ -885,28 +917,46 @@ with tab_visorias:
             if player_data["usage_pct"] >= 25.0:
                 eval_points.append(f"Alto protagonismo ofensivo ({player_data['usage_pct']}% de uso de posesiones).")
                 
+            p_accent_color = team_obj_scout.get("primary_color", "#2563EB")
+            if p_accent_color == "#000000":
+                p_accent_color = "#2563EB"
+                
             st.markdown(f"""
-            <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(148,163,184,0.25); border-radius:10px; padding:20px;">
-                <h3 style="margin-top:0; color:{team_obj_scout['primary_color'] if team_obj_scout['primary_color'] != '#000000' else '#38BDF8'};">{player_data['name']}</h3>
+            <div class="player-detail-card" style="border-radius:10px; padding:20px;">
+                <h3 style="margin-top:0; color:{p_accent_color};">{player_data['name']}</h3>
                 <div style="display:flex; gap:10px; margin-bottom:12px;">
                     <span style="background:rgba(148,163,184,0.2); padding:3px 10px; border-radius:15px; font-weight:700; font-size:0.85em;">{p_dorsal}</span>
-                    <span style="background:rgba(59,130,246,0.2); color:#60A5FA; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{player_data['position']}</span>
-                    <span style="background:rgba(34,197,94,0.2); color:#4ADE80; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{'Titular' if player_data['is_starter'] else 'Rotación'}</span>
+                    <span style="background:rgba(59,130,246,0.2); color:#2563EB; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{player_data['position']}</span>
+                    <span style="background:rgba(34,197,94,0.2); color:#16A34A; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{'Titular' if player_data['is_starter'] else 'Rotación'}</span>
                 </div>
-                <div style="font-size:0.92em; color:#94A3B8; line-height:1.6; margin-bottom:15px;">
+                <div style="font-size:0.92em; opacity:0.85; line-height:1.6; margin-bottom:15px;">
                     <b>Estatura:</b> {player_data['height_m']:.2f} m &nbsp;|&nbsp; 
                     <b>Peso:</b> {int(player_data['weight_kg'])} kg &nbsp;|&nbsp; 
                     <b>Nacionalidad:</b> {player_data['nationality']}<br>
                     <b>Fecha de Nacimiento:</b> {player_data['birth_date'] if pd.notna(player_data['birth_date']) else 'No registrada'}
                 </div>
-                <div style="border-top:1px solid rgba(148,163,184,0.2); padding-top:12px;">
-                    <b style="color:var(--text-color, #F8FAFC); font-size:0.95em;">Evaluación Táctica de la IA:</b>
-                    <ul style="margin-top:6px; padding-left:20px; font-size:0.9em; color:#CBD5E1;">
-                        {''.join(f'<li>{pt}</li>' for pt in eval_points)}
-                    </ul>
-                </div>
             </div>
             """, unsafe_allow_html=True)
+            
+            # Botón interactivo para ver la evaluación táctica de la IA
+            p_eval_key = f"p_eval_state_{player_data['player_id']}"
+            if st.button(f"🤖 Ver Evaluación Táctica IA de {player_data['name']}", key=f"btn_p_eval_{player_data['player_id']}", type="secondary", use_container_width=True):
+                st.session_state[p_eval_key] = True
+                
+            if st.session_state.get(p_eval_key, False):
+                st.markdown("""
+                <div class="ai-box" style="margin-top:10px;">
+                    <b>Evaluación Táctica del Agente IA:</b>
+                """, unsafe_allow_html=True)
+                
+                eval_full_text = " ".join(eval_points)
+                def stream_eval_words():
+                    for w in eval_full_text.split(" "):
+                        yield w + " "
+                        time.sleep(0.010)
+                        
+                st.write_stream(stream_eval_words)
+                st.markdown("</div>", unsafe_allow_html=True)
             
         st.markdown("---")
         
@@ -949,12 +999,12 @@ with tab_visorias:
             col_cmp_rad, col_cmp_data = st.columns([6, 6])
             
             with col_cmp_rad:
-                c1_color = team_cmp_1_obj.get("primary_color", "#3B82F6")
-                c2_color = team_cmp_2_obj.get("primary_color", "#EF4444")
+                c1_color = team_cmp_1_obj.get("primary_color", "#2563EB")
+                c2_color = team_cmp_2_obj.get("primary_color", "#DC2626")
                 if c1_color == "#000000":
-                    c1_color = "#38BDF8"
+                    c1_color = "#2563EB"
                 if c2_color == "#000000":
-                    c2_color = "#F43F5E"
+                    c2_color = "#DC2626"
                     
                 cmp_radar_fig = create_player_comparison_radar(
                     p1_data, p2_data,
@@ -962,7 +1012,7 @@ with tab_visorias:
                     team_cmp_2_obj["short_name"],
                     c1_color, c2_color
                 )
-                st.plotly_chart(cmp_radar_fig, use_container_width=True)
+                st.plotly_chart(cmp_radar_fig, use_container_width=True, theme="streamlit")
                 
             with col_cmp_data:
                 # Tabla comparativa métrica a métrica
@@ -995,9 +1045,9 @@ with tab_visorias:
                 })
                 st.dataframe(cmp_df, use_container_width=True, hide_index=True)
                 
-            # Diagnóstico comparativo de la IA
+            # Botón interactivo para ver el dictamen comparativo de la IA
             exp_cmp = analyzer.explain_player_comparison(p1_data, p2_data, team_cmp_1_obj["short_name"], team_cmp_2_obj["short_name"])
-            render_ai_chart_note(exp_cmp, key_id="cmp_ai_note")
+            render_ai_interactive_button("💡 Ver Dictamen Comparativo IA de Jugadores", exp_cmp, key_id="btn_ai_cmp_eval")
         else:
             st.info(f"Uno de los equipos seleccionados no tiene atletas registrados en la posición de {cmp_position}.")
             
