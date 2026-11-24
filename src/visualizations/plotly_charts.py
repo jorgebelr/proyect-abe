@@ -227,7 +227,10 @@ def create_rolling_performance_chart(history_a, history_b, name_a, name_b, color
         margin=dict(l=40, r=20, t=40, b=40),
         height=320,
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248, 250, 252, 0.8)"
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E2E8F0"),
+        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)"),
+        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)")
     )
     return fig
 
@@ -255,9 +258,9 @@ def create_league_efficiency_quadrant(standings_df, highlight_a_id=None, highlig
         text="short_name",
         color="Category",
         color_discrete_map={
-            "Equipo Local": "#002B49",
-            "Equipo Visitante": "#D32F2F",
-            "Otros Equipos": "#94A3B8"
+            "Equipo Local": "#3B82F6",
+            "Equipo Visitante": "#EF4444",
+            "Otros Equipos": "#64748B"
         },
         size="Marker_Size",
         hover_data=["team_name", "W", "L", "Net_Rating"],
@@ -265,12 +268,13 @@ def create_league_efficiency_quadrant(standings_df, highlight_a_id=None, highlig
     )
     
     fig.update_yaxes(autorange="reversed")
-    fig.add_vline(x=avg_off, line_dash="dash", line_color="#CBD5E1")
-    fig.add_hline(y=avg_def, line_dash="dash", line_color="#CBD5E1")
+    fig.add_vline(x=avg_off, line_dash="dash", line_color="#64748B")
+    fig.add_hline(y=avg_def, line_dash="dash", line_color="#64748B")
     
     fig.update_traces(
         textposition="top center",
-        textfont_size=10
+        textfont_size=10,
+        textfont_color="#E2E8F0"
     )
     
     fig.update_layout(
@@ -279,9 +283,12 @@ def create_league_efficiency_quadrant(standings_df, highlight_a_id=None, highlig
         height=380,
         margin=dict(l=40, r=20, t=50, b=40),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248, 250, 252, 0.8)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E2E8F0"),
+        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)"),
+        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)"),
         showlegend=True,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5)
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, font=dict(color="#E2E8F0"))
     )
     return fig
 
@@ -368,8 +375,11 @@ def create_player_scouting_scatter(roster_df, team_name, primary_color="#002B49"
         height=380,
         margin=dict(l=40, r=20, t=50, b=40),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248, 250, 252, 0.8)",
-        legend=dict(orientation="h", yanchor="bottom", y=-0.3, xanchor="center", x=0.5)
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E2E8F0"),
+        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)"),
+        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)"),
+        legend=dict(orientation="h", yanchor="bottom", y=-0.3, xanchor="center", x=0.5, font=dict(color="#E2E8F0"))
     )
     return fig
 
@@ -403,7 +413,10 @@ def create_top_scorers_bar(roster_df, team_name, primary_color="#002B49"):
         height=380,
         margin=dict(l=20, r=20, t=50, b=30),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248, 250, 252, 0.8)"
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E2E8F0"),
+        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)"),
+        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)")
     )
     return fig
 
@@ -478,13 +491,95 @@ def create_player_radar_chart(player_row, team_df, team_color="#002B49"):
     dorsal_str = _format_jersey_num(player_row.get("jersey"))
     fig.update_layout(
         polar=dict(
-            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False),
-            angularaxis=dict(tickfont=dict(size=11, color="#334155"))
+            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False, linecolor="rgba(148, 163, 184, 0.2)"),
+            angularaxis=dict(tickfont=dict(size=11, color="#E2E8F0")),
+            bgcolor="rgba(0,0,0,0)"
         ),
         title=f"<b>Huella Estadística: {player_row['name']} ({dorsal_str})</b>",
         title_font_size=13,
         showlegend=True,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
+        legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5, font=dict(color="#E2E8F0")),
+        height=380,
+        margin=dict(l=40, r=40, t=50, b=40),
+        paper_bgcolor="rgba(0,0,0,0)"
+    )
+    return fig
+
+
+def create_player_comparison_radar(player_a, player_b, team_a_name, team_b_name, color_a="#3B82F6", color_b="#EF4444"):
+    """
+    Gráfico polar comparativo directo entre dos jugadores (misma posición en equipos rivales).
+    Compara 6 métricas clave: PPG, RPG, APG, MPG, USG% y True Shooting (TS%).
+    """
+    categories = ["Puntos (PPG)", "Rebotes (RPG)", "Asistencias (APG)", "Minutos (MPG)", "% Uso (USG)", "True Shooting (TS%)"]
+    
+    benchmarks = {
+        "Puntos (PPG)": 25.0,
+        "Rebotes (RPG)": 10.0,
+        "Asistencias (APG)": 7.0,
+        "Minutos (MPG)": 36.0,
+        "% Uso (USG)": 35.0,
+        "True Shooting (TS%)": 70.0
+    }
+    
+    vals_a = [
+        min(100, (float(player_a.get("ppg", 0)) / benchmarks["Puntos (PPG)"]) * 100),
+        min(100, (float(player_a.get("rpg", 0)) / benchmarks["Rebotes (RPG)"]) * 100),
+        min(100, (float(player_a.get("apg", 0)) / benchmarks["Asistencias (APG)"]) * 100),
+        min(100, (float(player_a.get("mpg", 0)) / benchmarks["Minutos (MPG)"]) * 100),
+        min(100, (float(player_a.get("usage_pct", 0)) / benchmarks["% Uso (USG)"]) * 100),
+        min(100, (float(player_a.get("true_shooting_pct", 50.0)) / benchmarks["True Shooting (TS%)"]) * 100),
+    ]
+    vals_a.append(vals_a[0])
+    
+    vals_b = [
+        min(100, (float(player_b.get("ppg", 0)) / benchmarks["Puntos (PPG)"]) * 100),
+        min(100, (float(player_b.get("rpg", 0)) / benchmarks["Rebotes (RPG)"]) * 100),
+        min(100, (float(player_b.get("apg", 0)) / benchmarks["Asistencias (APG)"]) * 100),
+        min(100, (float(player_b.get("mpg", 0)) / benchmarks["Minutos (MPG)"]) * 100),
+        min(100, (float(player_b.get("usage_pct", 0)) / benchmarks["% Uso (USG)"]) * 100),
+        min(100, (float(player_b.get("true_shooting_pct", 50.0)) / benchmarks["True Shooting (TS%)"]) * 100),
+    ]
+    vals_b.append(vals_b[0])
+    
+    cat_closed = categories + [categories[0]]
+    
+    fig = go.Figure()
+    
+    dorsal_a = _format_jersey_num(player_a.get("jersey"))
+    dorsal_b = _format_jersey_num(player_b.get("jersey"))
+    
+    name_a = f"{player_a['name']} ({dorsal_a} · {team_a_name})"
+    name_b = f"{player_b['name']} ({dorsal_b} · {team_b_name})"
+    
+    fig.add_trace(go.Scatterpolar(
+        r=vals_a,
+        theta=cat_closed,
+        fill="toself",
+        name=name_a,
+        line_color=color_a,
+        fillcolor=_hex_to_rgba(color_a, 0.25)
+    ))
+    
+    fig.add_trace(go.Scatterpolar(
+        r=vals_b,
+        theta=cat_closed,
+        fill="toself",
+        name=name_b,
+        line_color=color_b,
+        fillcolor=_hex_to_rgba(color_b, 0.25)
+    ))
+    
+    fig.update_layout(
+        polar=dict(
+            radialaxis=dict(visible=True, range=[0, 100], showticklabels=False, linecolor="rgba(148, 163, 184, 0.2)"),
+            angularaxis=dict(tickfont=dict(size=11, color="#E2E8F0")),
+            bgcolor="rgba(0,0,0,0)"
+        ),
+        title=f"<b>Comparativa Directa: {player_a['position']}s Rivales</b>",
+        title_font_size=13,
+        showlegend=True,
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, font=dict(color="#E2E8F0")),
         height=380,
         margin=dict(l=40, r=40, t=50, b=40),
         paper_bgcolor="rgba(0,0,0,0)"

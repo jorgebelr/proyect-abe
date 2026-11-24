@@ -34,6 +34,9 @@ class ABEDataLoader:
         self.matches_path = os.path.join(data_dir, "matches.csv")
         self.players_path = os.path.join(data_dir, "players.csv")
         
+        # Ejecutar verificación de sincronización automática al instanciar
+        self._auto_sync_if_needed(max_age_hours=12)
+        
         # Si no existen o se solicita regenerar, construir
         if not os.path.exists(self.matches_path):
             from data.sample_data_generator import build_and_save_dataset
@@ -46,6 +49,31 @@ class ABEDataLoader:
         # Asegurar columna de fecha formateada en español
         if "date_display" not in self.matches_df.columns:
             self.matches_df["date_display"] = pd.to_datetime(self.matches_df["date"]).apply(format_date_es)
+            
+    def _auto_sync_if_needed(self, max_age_hours=12):
+        """
+        Verifica la antigüedad de los datos locales y ejecuta una sincronización
+        en segundo plano si están desactualizados. Maneja fallbacks automáticamente
+        sin interrumpir el funcionamiento de la aplicación en caso de falta de red.
+        """
+        import time
+        now = time.time()
+        should_sync = False
+        
+        if os.path.exists(self.matches_path):
+            mtime = os.path.getmtime(self.matches_path)
+            if (now - mtime) / 3600.0 > max_age_hours:
+                should_sync = True
+        else:
+            should_sync = True
+            
+        if should_sync:
+            try:
+                from src.scrapers.scheduled_sync import run_full_sync
+                run_full_sync()
+            except Exception:
+                # Mantener datos locales en caso de desconexión
+                pass
             
     def get_teams(self):
         """Retorna el DataFrame de equipos."""
@@ -95,6 +123,38 @@ class ABEDataLoader:
             })
             
         return dates_info
+
+    def get_default_date_index(self):
+        """
+        Determina automáticamente la fecha/jornada que debe seleccionarse por defecto:
+        1. Si la fecha de hoy tiene partidos, selecciona hoy.
+        2. Si los partidos de hoy ya concluyeron o no hay partidos hoy, selecciona la siguiente jornada más próxima.
+        3. Si la temporada ya concluyó, selecciona la fecha del último partido disputado.
+        """
+        from datetime import datetime
+        dates_info = self.get_available_dates_info()
+        if not dates_info:
+            return 0
+            
+        today_str = datetime.now().strftime("%Y-%m-%d")
+        
+        # 1. Comprobar si hoy tiene partidos
+        for idx, d in enumerate(dates_info):
+            if d["raw"] == today_str:
+                return idx
+                
+        # 2. Buscar la fecha futura más próxima con partidos pendientes
+        for idx, d in enumerate(dates_info):
+            if d["raw"] >= today_str and d["finished_matches"] < d["total_matches"]:
+                return idx
+                
+        # 3. Buscar cualquier fecha pendiente en el calendario
+        for idx, d in enumerate(dates_info):
+            if d["finished_matches"] < d["total_matches"]:
+                return idx
+                
+        # 4. Fallback: última fecha
+        return len(dates_info) - 1
 
     def get_matches_for_date(self, date_str):
         """Retorna los partidos para una fecha específica con nombres de equipos."""
