@@ -21,6 +21,7 @@ from src.data_loader import ABEDataLoader, format_date_es
 from src.models.win_predictor import ABEWinPredictor
 from src.models.monte_carlo import ABEMonteCarloSimulator
 from src.visualizations.plotly_charts import (
+    get_contrast_team_color,
     create_radar_comparison,
     create_win_probability_gauge,
     create_rolling_performance_chart,
@@ -46,145 +47,271 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# Estilos CSS adaptables automáticamente al modo del sistema (Claro y Nocturno)
+# Estilos CSS optimizados para un MODO NOCTURNO profesional, oscuro y altamente legible
 st.markdown("""
 <style>
-    /* Tipografía y encabezados base */
+    /* 1. Fondo de la aplicación y tipografía global */
+    .stApp {
+        background-color: #0B0F19 !important;
+        color: #F8FAFC !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    }
+    
+    .main, [data-testid="stAppViewContainer"] {
+        background-color: #0B0F19 !important;
+    }
+
+    /* 2. Textos base legibles y de alto contraste */
+    p, span, label, li {
+        color: #F1F5F9 !important;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        color: #FFFFFF !important;
+        letter-spacing: -0.3px;
+    }
+    .stCaption, small {
+        color: #94A3B8 !important;
+    }
+
+    /* 3. Encabezado superior */
     .header-container {
-        padding: 8px 0 16px 0;
-        border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-        margin-bottom: 20px;
+        padding: 10px 0 18px 0;
+        border-bottom: 1px solid #1E293B;
+        margin-bottom: 22px;
     }
     .header-title {
-        font-size: 2.1rem;
+        font-size: 2.2rem;
         font-weight: 800;
+        color: #FFFFFF !important;
         letter-spacing: -0.5px;
         margin: 0;
     }
     .header-subtitle {
         font-size: 0.95rem;
-        margin-top: 4px;
-        opacity: 0.85;
+        color: #94A3B8 !important;
+        margin-top: 5px;
     }
 
-    /* Adaptación MODO OSCURO (sistema) */
-    @media (prefers-color-scheme: dark) {
-        .header-title { color: #F8FAFC !important; }
-        .header-subtitle { color: #94A3B8 !important; }
-        
-        .filter-card, .match-scoreboard-card, .team-profile-banner, .player-detail-card {
-            background-color: rgba(30, 41, 59, 0.72) !important;
-            border: 1px solid rgba(148, 163, 184, 0.25) !important;
-            color: #F8FAFC !important;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25) !important;
-        }
-        .score-badge-finished {
-            background-color: rgba(34, 197, 94, 0.2) !important;
-            color: #4ADE80 !important;
-            border: 1px solid rgba(34, 197, 94, 0.4) !important;
-        }
-        .score-badge-scheduled {
-            background-color: rgba(59, 130, 246, 0.2) !important;
-            color: #60A5FA !important;
-            border: 1px solid rgba(59, 130, 246, 0.4) !important;
-        }
-        .ai-box {
-            background-color: rgba(34, 197, 94, 0.12) !important;
-            border-left: 5px solid #22C55E !important;
-            border: 1px solid rgba(34, 197, 94, 0.3) !important;
-            border-left-width: 5px !important;
-            color: #F8FAFC !important;
-        }
-        .ai-chart-note {
-            background-color: rgba(59, 130, 246, 0.10) !important;
-            border-left: 4px solid #3B82F6 !important;
-            border: 1px solid rgba(59, 130, 246, 0.25) !important;
-            border-left-width: 4px !important;
-            color: #F1F5F9 !important;
-        }
-        .stat-mini-box {
-            background: rgba(15, 23, 42, 0.6) !important;
-            border: 1px solid rgba(148, 163, 184, 0.2) !important;
-            color: #F8FAFC !important;
-        }
-        .score-text {
-            color: #F8FAFC !important;
-        }
+    /* 4. Tarjetas y contenedores oscuros sólidos */
+    .filter-card {
+        background-color: #131C2E !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 12px;
+        padding: 18px 22px;
+        margin-bottom: 22px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    
+    .match-scoreboard-card {
+        background: linear-gradient(145deg, #131C2E, #0E1626) !important;
+        border: 1px solid #243447 !important;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+        color: #F8FAFC !important;
+    }
+    
+    .team-profile-banner {
+        background: linear-gradient(135deg, #131C2E, #0E1626) !important;
+        border: 1px solid #243447 !important;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+        color: #F8FAFC !important;
+    }
+    
+    .player-detail-card {
+        background: #131C2E !important;
+        border: 1px solid #243447 !important;
+        border-radius: 12px;
+        padding: 22px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        color: #F8FAFC !important;
+    }
+    
+    .stat-mini-box {
+        background: #0B0F19 !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 8px;
+        padding: 10px;
+        color: #F8FAFC !important;
+    }
+    
+    .score-text {
+        color: #FFFFFF !important;
+        font-weight: 900;
+        letter-spacing: 1px;
     }
 
-    /* Adaptación MODO CLARO (sistema) */
-    @media (prefers-color-scheme: light) {
-        .header-title { color: #0F172A !important; }
-        .header-subtitle { color: #475569 !important; }
-        
-        .filter-card, .match-scoreboard-card, .team-profile-banner, .player-detail-card {
-            background-color: #FFFFFF !important;
-            border: 1px solid #E2E8F0 !important;
-            color: #0F172A !important;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
-        }
-        .score-badge-finished {
-            background-color: #DCFCE7 !important;
-            color: #166534 !important;
-            border: 1px solid #BBF7D0 !important;
-        }
-        .score-badge-scheduled {
-            background-color: #DBEAFE !important;
-            color: #1E40AF !important;
-            border: 1px solid #BFDBFE !important;
-        }
-        .ai-box {
-            background-color: #F0FDF4 !important;
-            border-left: 5px solid #22C55E !important;
-            border: 1px solid #BBF7D0 !important;
-            border-left-width: 5px !important;
-            color: #0F172A !important;
-        }
-        .ai-chart-note {
-            background-color: #EFF6FF !important;
-            border-left: 4px solid #3B82F6 !important;
-            border: 1px solid #BFDBFE !important;
-            border-left-width: 4px !important;
-            color: #1E3A8A !important;
-        }
-        .stat-mini-box {
-            background: #F8FAFC !important;
-            border: 1px solid #E2E8F0 !important;
-            color: #0F172A !important;
-        }
-        .score-text {
-            color: #0F172A !important;
-        }
-    }
-
-    .ai-tag {
-        display: inline-block;
-        font-size: 0.78rem;
+    /* 5. Insignias de estado (Finalizado / Programado) */
+    .score-badge-finished {
+        background-color: rgba(34, 197, 94, 0.22) !important;
+        color: #4ADE80 !important;
+        border: 1px solid rgba(34, 197, 94, 0.5) !important;
         font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-        margin-bottom: 6px;
-    }
-    .score-badge-finished, .score-badge-scheduled {
-        font-weight: 700;
-        padding: 4px 12px;
+        padding: 5px 14px;
         border-radius: 20px;
         font-size: 0.82rem;
         display: inline-block;
+        letter-spacing: 0.5px;
     }
+    
+    .score-badge-scheduled {
+        background-color: rgba(59, 130, 246, 0.22) !important;
+        color: #60A5FA !important;
+        border: 1px solid rgba(59, 130, 246, 0.5) !important;
+        font-weight: 700;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        display: inline-block;
+        letter-spacing: 0.5px;
+    }
+
+    /* 6. Cajas y notas de la IA */
+    .ai-box {
+        background: linear-gradient(135deg, #0E243A, #0B192C) !important;
+        border: 1px solid #1D4ED8 !important;
+        border-left: 5px solid #38BDF8 !important;
+        border-radius: 10px;
+        padding: 18px 22px;
+        color: #F8FAFC !important;
+        box-shadow: 0 4px 18px rgba(14, 165, 233, 0.18) !important;
+        margin-top: 14px;
+    }
+    
     .ai-chart-note {
-        padding: 14px 18px;
+        background: #0E243A !important;
+        border: 1px solid #1E3A8A !important;
+        border-left: 4px solid #38BDF8 !important;
         border-radius: 8px;
+        padding: 14px 18px;
         margin-top: 12px;
         margin-bottom: 22px;
+        color: #F1F5F9 !important;
+        box-shadow: 0 4px 14px rgba(14, 165, 233, 0.12) !important;
     }
+    
+    .ai-tag {
+        display: inline-block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #38BDF8 !important;
+        margin-bottom: 6px;
+    }
+
+    /* 7. Navegación por pestañas */
     .stTabs [data-baseweb="tab-list"] {
-        gap: 10px;
+        gap: 8px;
+        background-color: #0B0F19 !important;
+        border-bottom: 1px solid #1E293B !important;
+        padding-bottom: 4px;
     }
     .stTabs [data-baseweb="tab"] {
-        padding: 10px 18px;
+        padding: 10px 20px;
         font-weight: 600;
-        border-radius: 6px;
+        font-size: 0.95rem;
+        border-radius: 8px 8px 0 0;
+        color: #94A3B8 !important;
+        background-color: transparent !important;
+        border: none !important;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        color: #F8FAFC !important;
+        background-color: rgba(30, 41, 59, 0.5) !important;
+    }
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        color: #38BDF8 !important;
+        background-color: #131C2E !important;
+        border-bottom: 3px solid #38BDF8 !important;
+    }
+
+    /* 8. Selectores, inputs y dropdowns */
+    div[data-baseweb="select"] > div {
+        background-color: #131C2E !important;
+        border: 1px solid #334155 !important;
+        color: #F8FAFC !important;
+        border-radius: 8px !important;
+    }
+    div[data-baseweb="select"] span {
+        color: #F8FAFC !important;
+    }
+    div[data-baseweb="popover"], ul[role="listbox"] {
+        background-color: #131C2E !important;
+        border: 1px solid #334155 !important;
+    }
+    li[role="option"] {
+        background-color: #131C2E !important;
+        color: #F8FAFC !important;
+    }
+    li[role="option"]:hover, li[aria-selected="true"] {
+        background-color: #1E293B !important;
+        color: #38BDF8 !important;
+    }
+    input[type="text"] {
+        background-color: #131C2E !important;
+        color: #F8FAFC !important;
+        border: 1px solid #334155 !important;
+        border-radius: 8px !important;
+    }
+
+    /* 9. Botones interactivos */
+    div.stButton > button {
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease !important;
+    }
+    div.stButton > button[kind="secondary"] {
+        background-color: #1E293B !important;
+        color: #F8FAFC !important;
+        border: 1px solid #334155 !important;
+    }
+    div.stButton > button[kind="secondary"]:hover {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border-color: #38BDF8 !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    }
+    div.stButton > button[kind="primary"] {
+        background-color: #2563EB !important;
+        color: #FFFFFF !important;
+        border: 1px solid #3B82F6 !important;
+    }
+    div.stButton > button[kind="primary"]:hover {
+        background-color: #1D4ED8 !important;
+        border-color: #60A5FA !important;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45) !important;
+    }
+
+    /* 10. Métricas */
+    div[data-testid="stMetricValue"] {
+        color: #F8FAFC !important;
+        font-weight: 800 !important;
+    }
+    div[data-testid="stMetricLabel"] {
+        color: #94A3B8 !important;
+        font-weight: 600 !important;
+    }
+
+    /* 11. Expanders */
+    div[data-testid="stExpander"] {
+        background-color: #131C2E !important;
+        border: 1px solid #1E293B !important;
+        border-radius: 10px !important;
+    }
+    div[data-testid="stExpander"] details summary {
+        color: #F8FAFC !important;
+        font-weight: 600 !important;
+    }
+    
+    /* 12. Tablas y Dataframes */
+    [data-testid="stDataFrame"] {
+        border-radius: 8px;
+        overflow: hidden;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -356,15 +483,15 @@ with tab_encuentro:
         </div>
         <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap;">
             <div style="text-align: center; flex: 1; min-width: 200px;">
-                <h2 style="color: {home_team['primary_color'] if home_team['primary_color'] != '#000000' else '#2563EB'}; margin: 0; font-size: 1.7rem;">{home_team['name']}</h2>
-                <span style="font-size: 0.88rem; opacity: 0.8;">Local · Posición {home_stats['Pos']}º ({home_stats['W']}-{home_stats['L']})</span>
+                <h2 style="color: {get_contrast_team_color(home_team['primary_color'], '#38BDF8')}; margin: 0; font-size: 1.7rem;">{home_team['name']}</h2>
+                <span style="font-size: 0.88rem; opacity: 0.85; color: #CBD5E1;">Local · Posición {home_stats['Pos']}º ({home_stats['W']}-{home_stats['L']})</span>
             </div>
             <div style="text-align: center; padding: 0 25px;">
-                {f"<div class='score-text' style='font-size: 2.8rem; font-weight: 900;'>{int(current_match['home_score'])} - {int(current_match['away_score'])}</div><span style='font-size: 0.85rem; opacity: 0.8;'>Marcador Final</span>" if match_status == 'FINISHED' else "<div style='font-size: 2.2rem; font-weight: 800; opacity: 0.6;'>VS</div><span style='font-size: 0.85rem; opacity: 0.8;'>Por Disputarse</span>"}
+                {f"<div class='score-text' style='font-size: 2.8rem; font-weight: 900;'>{int(current_match['home_score'])} - {int(current_match['away_score'])}</div><span style='font-size: 0.85rem; color: #94A3B8;'>Marcador Final</span>" if match_status == 'FINISHED' else "<div style='font-size: 2.2rem; font-weight: 800; color: #94A3B8;'>VS</div><span style='font-size: 0.85rem; color: #94A3B8;'>Por Disputarse</span>"}
             </div>
             <div style="text-align: center; flex: 1; min-width: 200px;">
-                <h2 style="color: {away_team['primary_color'] if away_team['primary_color'] != '#000000' else '#DC2626'}; margin: 0; font-size: 1.7rem;">{away_team['name']}</h2>
-                <span style="font-size: 0.88rem; opacity: 0.8;">Visitante · Posición {away_stats['Pos']}º ({away_stats['W']}-{away_stats['L']})</span>
+                <h2 style="color: {get_contrast_team_color(away_team['primary_color'], '#F87171')}; margin: 0; font-size: 1.7rem;">{away_team['name']}</h2>
+                <span style="font-size: 0.88rem; opacity: 0.85; color: #CBD5E1;">Visitante · Posición {away_stats['Pos']}º ({away_stats['W']}-{away_stats['L']})</span>
             </div>
         </div>
     </div>
@@ -554,51 +681,49 @@ with tab_modelado:
     team_mc_data = mc_summary[mc_summary["team_id"] == t_id_mc].iloc[0]
     
     # TARJETA PERFIL DE EQUIPO
-    p_color = team_obj_mc.get("primary_color", "#2563EB")
-    if p_color == "#000000":
-        p_color = "#2563EB"
+    p_color = get_contrast_team_color(team_obj_mc.get("primary_color", "#38BDF8"), fallback="#38BDF8")
         
     st.markdown(f"""
     <div class="team-profile-banner" style="border-left: 6px solid {p_color};">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
             <div>
-                <span style="font-size:0.8rem; letter-spacing:1px; text-transform:uppercase; opacity:0.8;">Perfil de Equipo Seleccionado</span>
+                <span style="font-size:0.8rem; letter-spacing:1px; text-transform:uppercase; color:#94A3B8;">Perfil de Equipo Seleccionado</span>
                 <h2 style="color:{p_color}; margin:2px 0 6px 0; font-size:1.8rem;">{team_obj_mc['name']}</h2>
-                <span style="font-size:0.92rem; opacity:0.85;">
+                <span style="font-size:0.92rem; color:#CBD5E1;">
                     División I Varonil · <b>Posición Actual: {team_stats_mc['Pos']}º</b> | Récord: <b>{team_stats_mc['W']}G - {team_stats_mc['L']}P</b> | PCT: <b>{team_stats_mc['PCT']*100:.1f}%</b>
                 </span>
             </div>
             <div style="text-align:right;">
-                <span style="background:rgba(59,130,246,0.18); color:#2563EB; padding:6px 14px; border-radius:20px; font-weight:700; font-size:0.85rem; border:1px solid rgba(59,130,246,0.3);">
+                <span style="background:rgba(59,130,246,0.22); color:#60A5FA; padding:6px 14px; border-radius:20px; font-weight:700; font-size:0.85rem; border:1px solid rgba(59,130,246,0.4);">
                     Net Rating: {team_stats_mc['Net_Rating']:+.1f}
                 </span>
             </div>
         </div>
         <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-top:14px; text-align:center;">
-            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
-                <span style="font-size:0.75rem; opacity:0.8;">OFENSIVA</span>
-                <div style="font-weight:700; font-size:1.05rem;">{team_stats_mc['Off_Rating']:.1f}</div>
-                <span style="font-size:0.7rem; opacity:0.7;">pts / 100 pos</span>
+            <div class="stat-mini-box">
+                <span style="font-size:0.75rem; color:#94A3B8;">OFENSIVA</span>
+                <div style="font-weight:700; font-size:1.1rem; color:#F8FAFC;">{team_stats_mc['Off_Rating']:.1f}</div>
+                <span style="font-size:0.7rem; color:#94A3B8;">pts / 100 pos</span>
             </div>
-            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
-                <span style="font-size:0.75rem; opacity:0.8;">DEFENSIVA</span>
-                <div style="font-weight:700; font-size:1.05rem;">{team_stats_mc['Def_Rating']:.1f}</div>
-                <span style="font-size:0.7rem; opacity:0.7;">permitidos / 100</span>
+            <div class="stat-mini-box">
+                <span style="font-size:0.75rem; color:#94A3B8;">DEFENSIVA</span>
+                <div style="font-weight:700; font-size:1.1rem; color:#F8FAFC;">{team_stats_mc['Def_Rating']:.1f}</div>
+                <span style="font-size:0.7rem; color:#94A3B8;">permitidos / 100</span>
             </div>
-            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
-                <span style="font-size:0.75rem; opacity:0.8;">POS. PROYECTADA</span>
-                <div style="font-weight:700; font-size:1.05rem; color:#2563EB;">{team_mc_data['mean_pos']:.1f}ª</div>
-                <span style="font-size:0.7rem; opacity:0.7;">Monte Carlo (IC 90%)</span>
+            <div class="stat-mini-box">
+                <span style="font-size:0.75rem; color:#94A3B8;">POS. PROYECTADA</span>
+                <div style="font-weight:700; font-size:1.1rem; color:#38BDF8;">{team_mc_data['mean_pos']:.1f}ª</div>
+                <span style="font-size:0.7rem; color:#94A3B8;">Monte Carlo (IC 90%)</span>
             </div>
-            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
-                <span style="font-size:0.75rem; opacity:0.8;">OCHO GRANDES</span>
-                <div style="font-weight:700; font-size:1.05rem; color:#16A34A;">{team_mc_data['playoff_prob']}%</div>
-                <span style="font-size:0.7rem; opacity:0.7;">Puestos 1º al 8º</span>
+            <div class="stat-mini-box">
+                <span style="font-size:0.75rem; color:#94A3B8;">OCHO GRANDES</span>
+                <div style="font-weight:700; font-size:1.1rem; color:#4ADE80;">{team_mc_data['playoff_prob']}%</div>
+                <span style="font-size:0.7rem; color:#94A3B8;">Puestos 1º al 8º</span>
             </div>
-            <div class="stat-mini-box" style="padding:8px; border-radius:6px;">
-                <span style="font-size:0.75rem; opacity:0.8;">RIESGO DESCENSO</span>
-                <div style="font-weight:700; font-size:1.05rem; color:{'#DC2626' if team_mc_data['relegation_prob'] > 25 else 'inherit'};">{team_mc_data['relegation_prob']}%</div>
-                <span style="font-size:0.7rem; opacity:0.7;">Últimos 2 puestos</span>
+            <div class="stat-mini-box">
+                <span style="font-size:0.75rem; color:#94A3B8;">RIESGO DESCENSO</span>
+                <div style="font-weight:700; font-size:1.1rem; color:{'#F87171' if team_mc_data['relegation_prob'] > 25 else '#CBD5E1'};">{team_mc_data['relegation_prob']}%</div>
+                <span style="font-size:0.7rem; color:#94A3B8;">Últimos 2 puestos</span>
             </div>
         </div>
     </div>
@@ -657,26 +782,26 @@ with tab_modelado:
     
     p1, p2, p3 = st.columns(3)
     p1.markdown(f"""
-    <div style="background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.3); padding:12px; border-radius:8px; text-align:center;">
-        <span style="color:#16A34A; font-size:0.85em; font-weight:600;">CLASIFICACIÓN 'OCHO GRANDES'</span>
-        <h2 style="color:#16A34A; margin:4px 0;">{team_mc_data['playoff_prob']}%</h2>
-        <span style="font-size:0.8em; opacity:0.8;">Puestos 1º al 8º</span>
+    <div style="background:rgba(34,197,94,0.18); border:1px solid rgba(34,197,94,0.45); padding:14px; border-radius:10px; text-align:center;">
+        <span style="color:#4ADE80; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">CLASIFICACIÓN 'OCHO GRANDES'</span>
+        <h2 style="color:#4ADE80; margin:4px 0; font-weight:800;">{team_mc_data['playoff_prob']}%</h2>
+        <span style="font-size:0.8em; color:#CBD5E1;">Puestos 1º al 8º</span>
     </div>
     """, unsafe_allow_html=True)
     
     p2.markdown(f"""
-    <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); padding:12px; border-radius:8px; text-align:center;">
-        <span style="color:#D97706; font-size:0.85em; font-weight:600;">PERMANENCIA DIVISIÓN I</span>
-        <h2 style="color:#D97706; margin:4px 0;">{team_mc_data['safe_prob']}%</h2>
-        <span style="font-size:0.8em; opacity:0.8;">Puestos 9º al 17º</span>
+    <div style="background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.45); padding:14px; border-radius:10px; text-align:center;">
+        <span style="color:#FBBF24; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">PERMANENCIA DIVISIÓN I</span>
+        <h2 style="color:#FBBF24; margin:4px 0; font-weight:800;">{team_mc_data['safe_prob']}%</h2>
+        <span style="font-size:0.8em; color:#CBD5E1;">Puestos 9º al 17º</span>
     </div>
     """, unsafe_allow_html=True)
     
     p3.markdown(f"""
-    <div style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); padding:12px; border-radius:8px; text-align:center;">
-        <span style="color:#DC2626; font-size:0.85em; font-weight:600;">RIESGO DE DESCENSO A DIV. II</span>
-        <h2 style="color:#DC2626; margin:4px 0;">{team_mc_data['relegation_prob']}%</h2>
-        <span style="font-size:0.8em; opacity:0.8;">Últimos 2 puestos</span>
+    <div style="background:rgba(239,68,68,0.18); border:1px solid rgba(239,68,68,0.45); padding:14px; border-radius:10px; text-align:center;">
+        <span style="color:#F87171; font-size:0.85em; font-weight:700; letter-spacing:0.5px;">RIESGO DE DESCENSO A DIV. II</span>
+        <h2 style="color:#F87171; margin:4px 0; font-weight:800;">{team_mc_data['relegation_prob']}%</h2>
+        <span style="font-size:0.8em; color:#CBD5E1;">Últimos 2 puestos</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -917,19 +1042,17 @@ with tab_visorias:
             if player_data["usage_pct"] >= 25.0:
                 eval_points.append(f"Alto protagonismo ofensivo ({player_data['usage_pct']}% de uso de posesiones).")
                 
-            p_accent_color = team_obj_scout.get("primary_color", "#2563EB")
-            if p_accent_color == "#000000":
-                p_accent_color = "#2563EB"
+            p_accent_color = get_contrast_team_color(team_obj_scout.get("primary_color", "#38BDF8"), fallback="#38BDF8")
                 
             st.markdown(f"""
-            <div class="player-detail-card" style="border-radius:10px; padding:20px;">
-                <h3 style="margin-top:0; color:{p_accent_color};">{player_data['name']}</h3>
-                <div style="display:flex; gap:10px; margin-bottom:12px;">
-                    <span style="background:rgba(148,163,184,0.2); padding:3px 10px; border-radius:15px; font-weight:700; font-size:0.85em;">{p_dorsal}</span>
-                    <span style="background:rgba(59,130,246,0.2); color:#2563EB; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{player_data['position']}</span>
-                    <span style="background:rgba(34,197,94,0.2); color:#16A34A; padding:3px 10px; border-radius:15px; font-weight:600; font-size:0.85em;">{'Titular' if player_data['is_starter'] else 'Rotación'}</span>
+            <div class="player-detail-card" style="border-radius:12px; padding:22px;">
+                <h3 style="margin-top:0; color:{p_accent_color}; font-size:1.4rem;">{player_data['name']}</h3>
+                <div style="display:flex; gap:10px; margin-bottom:14px;">
+                    <span style="background:rgba(148,163,184,0.22); color:#F8FAFC; padding:4px 12px; border-radius:15px; font-weight:700; font-size:0.85em; border:1px solid rgba(148,163,184,0.3);">{p_dorsal}</span>
+                    <span style="background:rgba(59,130,246,0.22); color:#60A5FA; padding:4px 12px; border-radius:15px; font-weight:600; font-size:0.85em; border:1px solid rgba(59,130,246,0.4);">{player_data['position']}</span>
+                    <span style="background:rgba(34,197,94,0.22); color:#4ADE80; padding:4px 12px; border-radius:15px; font-weight:600; font-size:0.85em; border:1px solid rgba(34,197,94,0.4);">{'Titular' if player_data['is_starter'] else 'Rotación'}</span>
                 </div>
-                <div style="font-size:0.92em; opacity:0.85; line-height:1.6; margin-bottom:15px;">
+                <div style="font-size:0.92em; color:#CBD5E1; line-height:1.7; margin-bottom:15px;">
                     <b>Estatura:</b> {player_data['height_m']:.2f} m &nbsp;|&nbsp; 
                     <b>Peso:</b> {int(player_data['weight_kg'])} kg &nbsp;|&nbsp; 
                     <b>Nacionalidad:</b> {player_data['nationality']}<br>
@@ -999,12 +1122,8 @@ with tab_visorias:
             col_cmp_rad, col_cmp_data = st.columns([6, 6])
             
             with col_cmp_rad:
-                c1_color = team_cmp_1_obj.get("primary_color", "#2563EB")
-                c2_color = team_cmp_2_obj.get("primary_color", "#DC2626")
-                if c1_color == "#000000":
-                    c1_color = "#2563EB"
-                if c2_color == "#000000":
-                    c2_color = "#DC2626"
+                c1_color = get_contrast_team_color(team_cmp_1_obj.get("primary_color", "#38BDF8"), fallback="#38BDF8")
+                c2_color = get_contrast_team_color(team_cmp_2_obj.get("primary_color", "#F87171"), fallback="#F87171")
                     
                 cmp_radar_fig = create_player_comparison_radar(
                     p1_data, p2_data,

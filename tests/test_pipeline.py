@@ -12,6 +12,9 @@ Suite de verificación exhaustiva del pipeline con DATOS OFICIALES de Liga ABE:
 import os
 import sys
 
+import matplotlib
+matplotlib.use("Agg")
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.data_loader import ABEDataLoader

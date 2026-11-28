@@ -11,10 +11,40 @@ import pandas as pd
 import numpy as np
 
 
-def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name, color_a="#002B49", color_b="#D32F2F"):
+def get_contrast_team_color(hex_color, fallback="#38BDF8"):
+    """
+    Garantiza que el color del equipo tenga contraste óptimo sobre fondos oscuros (#0B0F19 / #131C2E).
+    Si el color es negro, gris oscuro, o azul marino excesivamente oscuro, se mapea a un tono luminoso.
+    """
+    if not hex_color or hex_color == "#000000" or str(hex_color).lower() in ["#000", "#111", "#1a1a1a"]:
+        return fallback
+    clean = str(hex_color).lstrip("#")
+    if len(clean) == 6:
+        try:
+            r, g, b = tuple(int(clean[i:i+2], 16) for i in (0, 2, 4))
+            luminance = (0.299 * r + 0.587 * g + 0.114 * b)
+            if luminance < 95:
+                # Si el canal dominante es azul (como los Tecs o UANE)
+                if b >= r and b >= g:
+                    return "#38BDF8"  # Azul cielo luminoso
+                elif r >= g and r >= b:
+                    return "#F87171"  # Coral / rojo luminoso
+                elif g >= r and g >= b:
+                    return "#34D399"  # Verde esmeralda luminoso
+                else:
+                    return "#CBD5E1"  # Gris plata claro
+        except Exception:
+            return fallback
+    return hex_color
+
+
+def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name, color_a="#38BDF8", color_b="#F87171"):
     """
     Crea un gráfico de radar interactivo comparando las 6 dimensiones clave.
     """
+    color_a = get_contrast_team_color(color_a, fallback="#38BDF8")
+    color_b = get_contrast_team_color(color_b, fallback="#F87171")
+    
     categories = [
         "Eficiencia Ofensiva",
         "Seguridad Defensiva",
@@ -77,17 +107,18 @@ def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name
                 visible=True,
                 range=[0, 100],
                 showticklabels=False,
-                linecolor="rgba(150,150,150,0.3)",
-                gridcolor="rgba(150,150,150,0.2)"
+                linecolor="rgba(148,163,184,0.3)",
+                gridcolor="rgba(148,163,184,0.2)"
             ),
             angularaxis=dict(
-                tickfont=dict(size=11, family="sans-serif"),
+                tickfont=dict(size=11, family="sans-serif", color="#E2E8F0"),
                 rotation=90,
                 direction="clockwise"
-            )
+            ),
+            bgcolor="rgba(0,0,0,0)"
         ),
         showlegend=True,
-        legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5),
+        legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5, font=dict(color="#E2E8F0")),
         margin=dict(l=30, r=30, t=30, b=30),
         height=380,
         paper_bgcolor="rgba(0,0,0,0)",
@@ -96,29 +127,32 @@ def create_radar_comparison(team_a_stats, team_b_stats, team_a_name, team_b_name
     return fig
 
 
-def create_win_probability_gauge(prob_home_pct, home_name, away_name, color_home="#002B49", color_away="#D32F2F"):
+def create_win_probability_gauge(prob_home_pct, home_name, away_name, color_home="#38BDF8", color_away="#F87171"):
     """Termómetro interactivo de probabilidad de victoria."""
+    color_home = get_contrast_team_color(color_home, fallback="#38BDF8")
+    color_away = get_contrast_team_color(color_away, fallback="#F87171")
+    
     fig = go.Figure(go.Indicator(
         mode="gauge+number",
         value=prob_home_pct,
-        number={"suffix": "%", "font": {"size": 34, "color": "#1E293B"}},
+        number={"suffix": "%", "font": {"size": 36, "color": "#F8FAFC"}},
         title={
-            "text": f"<b>Probabilidad de Victoria Local</b><br><span style='font-size:0.85em;color:#64748B;'>{home_name} vs {away_name}</span>",
-            "font": {"size": 15}
+            "text": f"<b>Probabilidad de Victoria Local</b><br><span style='font-size:0.85em;color:#94A3B8;'>{home_name} vs {away_name}</span>",
+            "font": {"size": 15, "color": "#F8FAFC"}
         },
         gauge={
-            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#94A3B8"},
+            "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#94A3B8", "tickfont": {"color": "#CBD5E1"}},
             "bar": {"color": color_home, "thickness": 0.3},
-            "bgcolor": "#F1F5F9",
+            "bgcolor": "rgba(30, 41, 59, 0.6)",
             "borderwidth": 1,
-            "bordercolor": "#CBD5E1",
+            "bordercolor": "rgba(148, 163, 184, 0.3)",
             "steps": [
-                {"range": [0, 40], "color": "rgba(239, 68, 68, 0.15)"},
-                {"range": [40, 60], "color": "rgba(234, 179, 8, 0.15)"},
-                {"range": [60, 100], "color": "rgba(34, 197, 94, 0.15)"}
+                {"range": [0, 40], "color": "rgba(239, 68, 68, 0.25)"},
+                {"range": [40, 60], "color": "rgba(234, 179, 8, 0.25)"},
+                {"range": [60, 100], "color": "rgba(34, 197, 94, 0.25)"}
             ],
             "threshold": {
-                "line": {"color": "#0F172A", "width": 3},
+                "line": {"color": "#F8FAFC", "width": 3},
                 "thickness": 0.75,
                 "value": prob_home_pct
             }
@@ -133,11 +167,14 @@ def create_win_probability_gauge(prob_home_pct, home_name, away_name, color_home
     return fig
 
 
-def create_match_boxscore_chart(match_row, home_name, away_name, color_home="#002B49", color_away="#D32F2F"):
+def create_match_boxscore_chart(match_row, home_name, away_name, color_home="#38BDF8", color_away="#F87171"):
     """
     Gráfico de barras agrupadas comparativo para partidos FINALIZADOS:
     Puntos anotados, eFG% (x100), Rebotes totales, Pérdidas de balón y TL% (x100).
     """
+    color_home = get_contrast_team_color(color_home, fallback="#38BDF8")
+    color_away = get_contrast_team_color(color_away, fallback="#F87171")
+    
     metrics = ["Puntos", "Efic. Tiro (eFG%)", "Rebotes", "Pérdidas Balón", "Tiros Libres %"]
     
     home_vals = [
@@ -164,7 +201,8 @@ def create_match_boxscore_chart(match_row, home_name, away_name, color_home="#00
         name=f"{home_name} (Local)",
         marker_color=color_home,
         text=home_vals,
-        textposition="auto"
+        textposition="auto",
+        textfont=dict(color="#FFFFFF")
     ))
     
     fig.add_trace(go.Bar(
@@ -173,7 +211,8 @@ def create_match_boxscore_chart(match_row, home_name, away_name, color_home="#00
         name=f"{away_name} (Visitante)",
         marker_color=color_away,
         text=away_vals,
-        textposition="auto"
+        textposition="auto",
+        textfont=dict(color="#FFFFFF")
     ))
     
     fig.update_layout(
@@ -183,14 +222,19 @@ def create_match_boxscore_chart(match_row, home_name, away_name, color_home="#00
         height=320,
         margin=dict(l=30, r=20, t=50, b=30),
         paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(248, 250, 252, 0.8)",
-        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5)
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#E2E8F0"),
+        xaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)", tickfont=dict(color="#E2E8F0")),
+        yaxis=dict(gridcolor="rgba(148, 163, 184, 0.15)", tickfont=dict(color="#E2E8F0")),
+        legend=dict(orientation="h", yanchor="bottom", y=-0.25, xanchor="center", x=0.5, font=dict(color="#E2E8F0"))
     )
     return fig
 
 
-def create_rolling_performance_chart(history_a, history_b, name_a, name_b, color_a="#002B49", color_b="#D32F2F"):
+def create_rolling_performance_chart(history_a, history_b, name_a, name_b, color_a="#38BDF8", color_b="#F87171"):
     """Evolución temporal del diferencial con media móvil a 5 juegos."""
+    color_a = get_contrast_team_color(color_a, fallback="#38BDF8")
+    color_b = get_contrast_team_color(color_b, fallback="#F87171")
     fig = go.Figure()
     
     if not history_a.empty and "rolling_margin_5" in history_a.columns:
@@ -318,7 +362,7 @@ def _format_jersey_num(val):
         return f"#{val}"
 
 
-def create_player_scouting_scatter(roster_df, team_name, primary_color="#002B49"):
+def create_player_scouting_scatter(roster_df, team_name, primary_color="#38BDF8"):
     """
     Gráfico de dispersión para visoría (Scouting):
     Eje X: Minutos por Partido (MPG)
@@ -326,6 +370,7 @@ def create_player_scouting_scatter(roster_df, team_name, primary_color="#002B49"
     Tamaño de burbuja: % de Uso (Usage Rate)
     Color: Posición del jugador
     """
+    primary_color = get_contrast_team_color(primary_color, fallback="#38BDF8")
     df = roster_df.copy()
     if df.empty:
         return go.Figure()
@@ -384,10 +429,11 @@ def create_player_scouting_scatter(roster_df, team_name, primary_color="#002B49"
     return fig
 
 
-def create_top_scorers_bar(roster_df, team_name, primary_color="#002B49"):
+def create_top_scorers_bar(roster_df, team_name, primary_color="#38BDF8"):
     """
     Gráfico de barras horizontales de los líderes anotadores del equipo.
     """
+    primary_color = get_contrast_team_color(primary_color, fallback="#38BDF8")
     df = roster_df.sort_values("ppg", ascending=True).tail(8).copy()
     if df.empty:
         return go.Figure()
@@ -402,7 +448,8 @@ def create_top_scorers_bar(roster_df, team_name, primary_color="#002B49"):
         marker_color=primary_color,
         text=df["ppg"].apply(lambda v: f"{v:.1f} PPG"),
         textposition="inside",
-        insidetextanchor="middle"
+        insidetextanchor="middle",
+        textfont=dict(color="#FFFFFF", size=11, family="sans-serif")
     ))
     
     fig.update_layout(
@@ -421,11 +468,12 @@ def create_top_scorers_bar(roster_df, team_name, primary_color="#002B49"):
     return fig
 
 
-def create_player_radar_chart(player_row, team_df, team_color="#002B49"):
+def create_player_radar_chart(player_row, team_df, team_color="#38BDF8"):
     """
     Gráfico polar (Radar) para el perfil individual de un jugador comparado con
     el promedio de su equipo en 5 métricas clave.
     """
+    team_color = get_contrast_team_color(team_color, fallback="#38BDF8")
     categories = ["Puntos (PPG)", "Rebotes (RPG)", "Asistencias (APG)", "Minutos (MPG)", "% Uso (USG)"]
     
     # Benchmarks para normalizar a escala 0-100
@@ -506,11 +554,13 @@ def create_player_radar_chart(player_row, team_df, team_color="#002B49"):
     return fig
 
 
-def create_player_comparison_radar(player_a, player_b, team_a_name, team_b_name, color_a="#3B82F6", color_b="#EF4444"):
+def create_player_comparison_radar(player_a, player_b, team_a_name, team_b_name, color_a="#38BDF8", color_b="#F87171"):
     """
     Gráfico polar comparativo directo entre dos jugadores (misma posición en equipos rivales).
     Compara 6 métricas clave: PPG, RPG, APG, MPG, USG% y True Shooting (TS%).
     """
+    color_a = get_contrast_team_color(color_a, fallback="#38BDF8")
+    color_b = get_contrast_team_color(color_b, fallback="#F87171")
     categories = ["Puntos (PPG)", "Rebotes (RPG)", "Asistencias (APG)", "Minutos (MPG)", "% Uso (USG)", "True Shooting (TS%)"]
     
     benchmarks = {
