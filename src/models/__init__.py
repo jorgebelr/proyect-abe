@@ -1,1 +1,1 @@
-"""Módulo de modelos predictivos y simulación estocástica."""
+"""Módulo de modelos predictivos y simulación aleatoria."""

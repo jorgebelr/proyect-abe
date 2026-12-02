@@ -1,11 +1,3 @@
-"""
-win_predictor.py
-Modelo estadístico interpretable para predecir la probabilidad de victoria
-en cada encuentro de la Liga ABE, basado en Regresión Logística.
-Extrae factores cuantitativos: Diferencial de Net Rating, Racha reciente,
-Diferencial de eFG%, cuidado de balón y factor cancha local.
-"""
-
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression

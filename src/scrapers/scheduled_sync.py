@@ -31,14 +31,14 @@ def run_full_sync():
         print("\n1/2 Sincronizando partidos y resultados oficiales de abemexico.org...")
         sync_all_official_data()
     except Exception as e:
-        print(f"⚠️ Error al sincronizar partidos: {e}")
+        print(f"Error al sincronizar partidos: {e}")
         
     # 2. Plantillas oficiales y estadísticas avanzadas de Genius Sports
     try:
         print("\n2/2 Sincronizando plantillas y estadísticas avanzadas de Genius Sports...")
         sync_all_genius_rosters()
     except Exception as e:
-        print(f"⚠️ Error al sincronizar plantillas Genius Sports: {e}")
+        print(f"Error al sincronizar plantillas Genius Sports: {e}")
         
     end_time = datetime.now()
     duration = (end_time - start_time).total_seconds()

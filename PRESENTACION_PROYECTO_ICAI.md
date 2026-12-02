@@ -1,4 +1,4 @@
-# Liga ABE Analytics & Prediction Platform 🏀📊
+# Liga ABE Analytics & Prediction Platform
 ## Guía de Presentación Académica y Defensa del Proyecto
 
 > **Universidad Pontificia Comillas — ICAI**  
@@ -21,7 +21,7 @@ A pesar de su trascendencia, la toma de decisiones técnicas y el seguimiento de
 Desarrollar una plataforma analítica interactiva y de rigor predictivo que:
 1. **Normalice el rendimiento por posesión:** Implementación de *Offensive Rating*, *Defensive Rating*, *Net Rating* y los *Four Factors de Dean Oliver* (tiro efectivo eFG%, pérdidas forzadas, rebote ofensivo y frecuencia de tiro libre).
 2. **Aporte rigor probabilístico interpretable:** Regresión Logística multivariante con penalización $L_2$ donde cada factor posee un *Odds Ratio* ($e^\beta$) explicable, respaldado por curvas de calibración probabilística (Brier Score) y curvas ROC (AUC).
-3. **Simule el desenlace estocástico de temporada:** Modelo Monte Carlo ($N=400$ temporadas) para proyectar probabilidades matemáticas de clasificar al campeonato nacional (**'Los Ocho Grandes'**, puestos 1º a 8º) o el riesgo de **descenso a División II** (últimos dos puestos, 18º y 19º).
+3. **Simule el desenlace aleatorio de temporada:** Modelo Monte Carlo ($N=400$ temporadas) para proyectar probabilidades matemáticas de clasificar al campeonato nacional (**'Los Ocho Grandes'**, puestos 1º a 8º) o el riesgo de **descenso a División II** (últimos dos puestos, 18º y 19º).
 4. **Empodere la visoría de talento (*Scouting*):** Base de datos oficial de **313 estudiantes-atletas** (depurada al 100% sin mezclar integrantes del cuerpo técnico), con métricas avanzadas de **Genius Sports** (MPG, PPG, RPG, APG, % de uso y True Shooting), análisis polar individual y comparativa frente a frente entre atletas rivales de la misma posición.
 
 ---
@@ -31,8 +31,8 @@ Desarrollar una plataforma analítica interactiva y de rigor predictivo que:
 | Requisito del Profesor | Solución Técnica Implementada | Ubicación en la Aplicación |
 | :--- | :--- | :--- |
 | **1. Uso de Python con Plotly (Mínimo)** | Gráficos interactivos dinámicos:<br>• **Radar polar táctico de 6 factores:** Eficiencia ofensiva, defensiva, % de victorias, eFG%, cuidado de balón y Net Rating.<br>• **Termómetro de probabilidad:** Gauge con aguja interactiva, spread esperado e intervalo de confianza al 90%.<br>• **Serie temporal con media móvil (5 partidos):** Inercia competitiva real de diferencial de puntos.<br>• **Cuadrante de eficiencia de la liga:** Relación entre ratings ofensivos y defensivos.<br>• **Mapa de impacto de visoría (Scatter):** Minutos (MPG) vs Puntos (PPG) con tamaño de burbuja proporcional al % de uso y color por posición.<br>• **Ranking de anotadores:** Gráficos de barras horizontales.<br>• **Radar individual y comparativo frente a frente:** Confrontación de dos atletas rivales de misma posición. | • Pestaña 1: *Encuentro del Día*<br>• Pestaña 4: *Visoría de Jugadores* |
-| **2. Visualizaciones con Matplotlib para modelado** | Panel científico estático con estética sobria adaptada a modo oscuro/claro:<br>• **Coeficientes e Importancia de Factores:** Representación horizontal de coeficientes $\beta$ y sus correspondientes *Odds Ratios* ($e^\beta$).<br>• **Curva de Calibración (*Reliability Diagram*):** Verificación empírica de probabilidades predichas contra frecuencias observadas junto con el cálculo del Brier Score.<br>• **Curva ROC con métrica AUC:** Comprobación de capacidad discriminante vs azar.<br>• **Distribución estocástica Monte Carlo:** Histograma de frecuencias y curvas de densidad con demarcación explícita de las tres zonas críticas (Ocho Grandes en verde, Permanencia en ámbar y Descenso en rojo). | • Pestaña 2: *Resultados del Modelado* |
-| **3. Interacción en 2 a 3 pasos (Encuentro del Día)** | Barra de control interactiva superior:<br>• **Paso 1:** Selección de fecha del calendario (con número de día, mes en letra y año), detectando automáticamente la jornada más próxima.<br>• **Paso 2:** Selección del encuentro oficial de la jornada (o configuración de un duelo personalizado entre cualquier par de universidades).<br>• **Paso 3:** Consulta visual inmediata y activación del agente mediante el botón interactivo **🤖 Consejo IA**. | • Pestaña 1: *Encuentro del Día* |
+| **2. Visualizaciones con Matplotlib para modelado** | Panel científico estático con estética sobria adaptada a modo oscuro/claro:<br>• **Coeficientes e Importancia de Factores:** Representación horizontal de coeficientes $\beta$ y sus correspondientes *Odds Ratios* ($e^\beta$).<br>• **Curva de Calibración (*Reliability Diagram*):** Verificación empírica de probabilidades predichas contra frecuencias observadas junto con el cálculo del Brier Score.<br>• **Curva ROC con métrica AUC:** Comprobación de capacidad discriminante vs azar.<br>• **Distribución aleatoria Monte Carlo:** Histograma de frecuencias y curvas de densidad con demarcación explícita de las tres zonas críticas (Ocho Grandes en verde, Permanencia en ámbar y Descenso en rojo). | • Pestaña 2: *Resultados del Modelado* |
+| **3. Interacción en 2 a 3 pasos (Encuentro del Día)** | Barra de control interactiva superior:<br>• **Paso 1:** Selección de fecha del calendario (con número de día, mes en letra y año), detectando automáticamente la jornada más próxima.<br>• **Paso 2:** Selección del encuentro oficial de la jornada (o configuración de un duelo personalizado entre cualquier par de universidades).<br>• **Paso 3:** Consulta visual inmediata y activación del agente mediante el botón interactivo **Consejo IA**. | • Pestaña 1: *Encuentro del Día* |
 
 ---
 
@@ -59,7 +59,7 @@ Desarrollar una plataforma analítica interactiva y de rigor predictivo que:
                             ┌───────────────────────────┴───────────────────────────┐
                             ▼                                                       ▼
                [ src/models/win_predictor.py ]                          [ src/models/monte_carlo.py ]
-         • Regresión Logística L2 (Odds Ratios)                   • Simulación estocástica N=400
+         • Regresión Logística L2 (Odds Ratios)                   • Simulación aleatoria N=400
          • Probabilidades, Spread e IC 90%                       • Probabilidades Ocho Grandes y Descenso
                             │                                                       │
                             └───────────────────────────┬───────────────────────────┘
@@ -104,7 +104,7 @@ $$\text{OR}_i = e^{\beta_i}$$
 
 Un $\text{OR} = 1.62$ indica que una ventaja de una desviación estándar en esa métrica incrementa en un 62% la probabilidad relativa de triunfo local.
 
-### B. Simulación Estocástica Monte Carlo (`monte_carlo.py`)
+### B. Simulación Aleatoria Monte Carlo (`monte_carlo.py`)
 Para los 216 partidos pendientes de la temporada regular, se simulan $N = 400$ temporadas completas. En cada iteración $s \in \{1, \dots, N\}$, el resultado de cada encuentro se determina mediante un ensayo Bernoulli:
 
 $$\hat{y}_{ij}^{(s)} \sim \text{Bernoulli}(P_{ij})$$
@@ -119,11 +119,11 @@ Al acumular los resultados de las 400 simulaciones, se obtiene la función de di
 ## 5. El Agente de IA y Explicabilidad en Lenguaje Natural
 
 El proyecto cumple la directriz de diseño solicitada:
-1. **Limpieza visual:** Todos los elementos estables (encabezados, pestañas, tablas, métricas y controles) se muestran con tipografía limpia y profesional sin emojis aleatorios.
-2. **Identidad del Agente:** Los emojis se reservan estrictamente para las interacciones del agente inteligente:
-   - `🤖 Consejo IA`: Botón principal con procesamiento y animación streaming.
-   - `🧠 Analizando...`: Spinner interactivo durante el cálculo predictivo.
-   - `💡 Diagnóstico IA de la Gráfica`: Cajas de síntesis en lenguaje natural colocadas debajo de cada visualización.
+1. **Limpieza visual:** Todos los elementos de la interfaz se muestran con tipografía limpia y profesional sin emojis.
+2. **Identidad del Agente:** Interacciones claras bajo demanda:
+   - `Consejo IA`: Botón principal con procesamiento y animación streaming.
+   - `Analizando...`: Spinner interactivo durante el cálculo predictivo.
+   - `Diagnóstico IA de la Gráfica`: Cajas de síntesis en lenguaje natural colocadas debajo de cada visualización.
 3. **Efecto de Escritura (*Typewriter Effect*):** La síntesis no aparece de forma estática; utiliza un generador de flujo (`st.write_stream`) que simula la redacción táctica en tiempo real.
 
 ---

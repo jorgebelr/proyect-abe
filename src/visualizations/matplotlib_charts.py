@@ -1,13 +1,3 @@
-"""
-matplotlib_charts.py
-Visualizaciones estáticas de alta calidad generadas con Matplotlib y Seaborn
-para exponer los resultados, diagnósticos y validación de los modelos predictivos:
-1. Coeficientes e importancia de variables del modelo interpretable (Odds Ratios).
-2. Curva de calibración probabilística (Reliability Diagram) y Curva ROC.
-3. Distribución estocástica de posiciones finales de la simulación Monte Carlo
-   (con demarcación de 'Ocho Grandes' y Zona de Descenso).
-"""
-
 import matplotlib.pyplot as plt
 import matplotlib.ticker as ticker
 import numpy as np
@@ -15,7 +5,6 @@ import pandas as pd
 from sklearn.calibration import calibration_curve
 from sklearn.metrics import roc_curve, auc
 
-# Configuración de estilo sobrio y profesional para publicación académica (optimizado para modo oscuro y claro)
 plt.rcParams.update({
     "font.family": "sans-serif",
     "font.size": 10,

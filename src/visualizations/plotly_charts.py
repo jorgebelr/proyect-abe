@@ -1,10 +1,3 @@
-"""
-plotly_charts.py
-Visualizaciones interactivas construidas con Plotly para análisis de partidos,
-comparación táctica directa (Head-to-Head), radar de fortalezas, termómetro de probabilidad,
-estadísticas de partidos finalizados y cuadrantes de eficiencia de la Liga ABE.
-"""
-
 import plotly.graph_objects as go
 import plotly.express as px
 import pandas as pd

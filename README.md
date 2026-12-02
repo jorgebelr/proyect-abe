@@ -1,4 +1,4 @@
-# Liga ABE Analytics & Prediction Platform 🏀📊
+# Liga ABE Analytics & Prediction Platform
 
 > **Universidad Pontificia Comillas - ICAI**  
 > **Materia:** Desarrollo de aplicaciones para la visualización de datos  
@@ -8,18 +8,18 @@
 
 ---
 
-## 📌 Descripción del Proyecto
+## Descripción del Proyecto
 
 Herramienta analítica y predictiva para el seguimiento del rendimiento de equipos y jugadores de la **Liga ABE (Asociación de Basquetbol Estudiantil de México, División I)**. Convierte la información deportiva de cada jornada en visualizaciones accionables, diagnósticos estructurados y modelos probabilísticos de cierre de temporada.
 
 La plataforma resuelve la necesidad crítica de cuerpos técnicos, visores y aficionados para:
 1. **Preparar encuentros:** Analizar fortalezas y debilidades del rival y proyectar probabilidades de victoria basadas en métricas avanzadas (Net Rating, Four Factors, Forma reciente y Localía).
-2. **Monitorear objetivos competitivos:** Proyectar la probabilidad de clasificar al campeonato nacional (**"Los Ocho Grandes"**, puestos 1º a 8º) o el riesgo de descender a **División II** (últimos dos puestos, 17º y 18º) mediante simulaciones estocásticas Monte Carlo.
+2. **Monitorear objetivos competitivos:** Proyectar la probabilidad de clasificar al campeonato nacional (**"Los Ocho Grandes"**, puestos 1º a 8º) o el riesgo de descender a **División II** (últimos dos puestos, 18º y 19º) mediante simulaciones aleatorias Monte Carlo.
 3. **Automatizar diagnósticos:** Generar resúmenes cualitativos objetivos y trazables basados en reglas cuantitativas frente a la media de la liga.
 
 ---
 
-## 🎯 Cumplimiento de Requisitos del Profesor
+## Cumplimiento de Requisitos del Profesor
 
 | Requisito del Profesor | Implementación en el Proyecto |
 | :--- | :--- |
@@ -29,7 +29,7 @@ La plataforma resuelve la necesidad crítica de cuerpos técnicos, visores y afi
 
 ---
 
-## 🏗️ Arquitectura del Repositorio
+## Arquitectura del Repositorio
 
 ```text
 proyect-abe/
@@ -39,7 +39,7 @@ proyect-abe/
 ├── Propuesta de proyecto.pdf     # Documento formal de la propuesta
 ├── app.py                         # Aplicación interactiva Streamlit
 ├── data/
-│   ├── sample_data_generator.py   # Generador y extractor de datos de Liga ABE Div I
+│   ├── raw/                       # Respaldos JSON oficiales
 │   └── processed/                 # Datasets limpios (teams.csv, matches.csv, players.csv)
 ├── src/
 │   ├── __init__.py
@@ -47,11 +47,13 @@ proyect-abe/
 │   ├── analysis.py                # Generador de análisis y diagnósticos automáticos estructurados
 │   ├── scrapers/
 │   │   ├── __init__.py
-│   │   └── abe_official_sync.py   # Extractor oficial en tiempo real desde abemexico.org
+│   │   ├── abe_official_sync.py   # Extractor oficial en tiempo real desde abemexico.org
+│   │   ├── genius_sports_sync.py  # Extractor oficial de plantillas desde Genius Sports
+│   │   └── scheduled_sync.py      # Sincronización programada
 │   ├── models/
 │   │   ├── __init__.py
 │   │   ├── win_predictor.py       # Modelo interpretable de clasificación (Regresión Logística)
-│   │   └── monte_carlo.py         # Simulador estocástico Monte Carlo de temporada
+│   │   └── monte_carlo.py         # Simulador aleatorio Monte Carlo de temporada
 │   └── visualizations/
 │       ├── __init__.py
 │       ├── plotly_charts.py       # Visualizaciones interactivas con Plotly
@@ -62,7 +64,7 @@ proyect-abe/
 
 ---
 
-## 🚀 Instalación y Puesta en Marcha
+## Instalación y Puesta en Marcha
 
 ### 1. Clonar el repositorio y acceder al directorio
 ```bash
@@ -81,13 +83,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Sincronizar datos oficiales desde abemexico.org
+### 4. Sincronizar datos oficiales desde abemexico.org y Genius Sports
 ```bash
-# Sincronizar equipos, partidos y tabla de posiciones oficial:
-python3 src/scrapers/abe_official_sync.py
-
-# Sincronizar las plantillas oficiales de los 434 estudiantes-atletas:
-python3 src/scrapers/sync_all_players.py
+python3 src/scrapers/scheduled_sync.py
 ```
 
 ### 5. Ejecutar pruebas del pipeline
@@ -103,7 +101,7 @@ Abre en tu navegador la dirección local indicada (habitualmente `http://localho
 
 ---
 
-## 🔬 Metodología y Modelos
+## Metodología y Modelos
 
 ### 1. Modelo de Predicción de Victoria (`win_predictor.py`)
 Utiliza una **Regresión Logística interpretable** con regularización $L_2$ entrenada sobre los partidos de la temporada. A diferencia de modelos de caja negra, cada variable tiene un peso medible y un **Odds Ratio** interpretable:

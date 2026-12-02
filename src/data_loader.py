@@ -1,11 +1,3 @@
-"""
-data_loader.py
-Gestión, carga y enriquecimiento de datos de la Liga ABE (División I).
-Temporada 2026-2027.
-Calcula clasificaciones, métricas avanzadas (Off/Def Rating, Pace, Four Factors),
-rachas y formatos de fecha en español (número de día, mes en letra, año).
-"""
-
 import os
 import pandas as pd
 import numpy as np
@@ -17,7 +9,6 @@ MESES_ES = {
 }
 
 def format_date_es(dt):
-    """Convierte una fecha a formato: '16 de Noviembre de 2026'."""
     if isinstance(dt, str):
         dt = pd.to_datetime(dt)
     return f"{dt.day} de {MESES_ES[dt.month]} de {dt.year}"
@@ -34,28 +25,23 @@ class ABEDataLoader:
         self.matches_path = os.path.join(data_dir, "matches.csv")
         self.players_path = os.path.join(data_dir, "players.csv")
         
-        # Ejecutar verificación de sincronización automática al instanciar
         self._auto_sync_if_needed(max_age_hours=12)
         
-        # Si no existen o se solicita regenerar, construir
-        if not os.path.exists(self.matches_path):
-            from data.sample_data_generator import build_and_save_dataset
-            build_and_save_dataset()
+        if not os.path.exists(self.matches_path) or not os.path.exists(self.teams_path):
+            try:
+                from src.scrapers.scheduled_sync import run_full_sync
+                run_full_sync()
+            except Exception:
+                pass
             
         self.teams_df = pd.read_csv(self.teams_path)
         self.matches_df = pd.read_csv(self.matches_path)
         self.players_df = pd.read_csv(self.players_path)
         
-        # Asegurar columna de fecha formateada en español
         if "date_display" not in self.matches_df.columns:
             self.matches_df["date_display"] = pd.to_datetime(self.matches_df["date"]).apply(format_date_es)
             
     def _auto_sync_if_needed(self, max_age_hours=12):
-        """
-        Verifica la antigüedad de los datos locales y ejecuta una sincronización
-        en segundo plano si están desactualizados. Maneja fallbacks automáticamente
-        sin interrumpir el funcionamiento de la aplicación en caso de falta de red.
-        """
         import time
         now = time.time()
         should_sync = False
@@ -72,7 +58,6 @@ class ABEDataLoader:
                 from src.scrapers.scheduled_sync import run_full_sync
                 run_full_sync()
             except Exception:
-                # Mantener datos locales en caso de desconexión
                 pass
             
     def get_teams(self):

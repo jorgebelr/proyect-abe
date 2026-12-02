@@ -42,7 +42,6 @@ from src.analysis import ABEAutomatedAnalysis
 # Configuración de página
 st.set_page_config(
     page_title="Liga ABE Analytics | Temporada 2026-2027",
-    page_icon="🏀",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -332,7 +331,7 @@ def render_ai_interactive_button(button_label, explanation_text, key_id, button_
     if st.session_state.get(state_key, False):
         st.markdown("""
         <div class="ai-chart-note">
-            <span class="ai-tag">💡 Diagnóstico IA de la Gráfica</span>
+            <span class="ai-tag">Diagnóstico IA de la Gráfica</span>
         """, unsafe_allow_html=True)
         
         def stream_words():
@@ -524,7 +523,7 @@ with tab_encuentro:
     
     col_btn, col_hint = st.columns([3, 7])
     with col_btn:
-        btn_consejo = st.button("🤖 Consejo IA", type="primary", use_container_width=True)
+        btn_consejo = st.button("Consejo IA", type="primary", use_container_width=True)
     with col_hint:
         st.caption("Presiona para ejecutar el diagnóstico probabilístico y la conclusión táctica generada por el agente de IA.")
 
@@ -532,7 +531,7 @@ with tab_encuentro:
         st.session_state[session_ai_key] = True
 
     if st.session_state.get(session_ai_key, False):
-        with st.spinner("🧠 Analizando variables tácticas, Four Factors, localía y tendencias recientes..."):
+        with st.spinner("Analizando variables tácticas, Four Factors, localía y tendencias recientes..."):
             time.sleep(0.5)  # Animación de procesamiento
             
         st.markdown('<div class="ai-box">', unsafe_allow_html=True)
@@ -587,7 +586,7 @@ with tab_encuentro:
             )
             st.plotly_chart(box_fig, use_container_width=True, theme="streamlit")
             exp_box = f"En este enfrentamiento oficial, {current_match['home_name']} ({current_match['home_score']} pts) y {current_match['away_name']} ({current_match['away_score']} pts) definieron el choque mediante la eficacia en tiro y el control de rebotes en segundas oportunidades."
-            render_ai_interactive_button("💡 Ver Análisis IA del Partido", exp_box, key_id="btn_ai_box")
+            render_ai_interactive_button("Ver Análisis IA del Partido", exp_box, key_id="btn_ai_box")
             
         with col_radar:
             radar_fig = create_radar_comparison(
@@ -600,7 +599,7 @@ with tab_encuentro:
             )
             st.plotly_chart(radar_fig, use_container_width=True, theme="streamlit")
             exp_radar = analyzer.explain_chart_radar(home_team["short_name"], away_team["short_name"], home_stats, away_stats)
-            render_ai_interactive_button("💡 Ver Análisis IA del Radar Táctico", exp_radar, key_id="btn_ai_radar_fin")
+            render_ai_interactive_button("Ver Análisis IA del Radar Táctico", exp_radar, key_id="btn_ai_radar_fin")
     else:
         st.subheader("Pronóstico Probabilístico y Radar Táctico (Plotly)")
         pred = predictor.predict_matchup(home_id, away_id, standings_df)
@@ -617,7 +616,7 @@ with tab_encuentro:
             ci = pred["ci_90"]
             st.info(f"**Intervalo de confianza 90%:** [{ci[0]}% - {ci[1]}%] para victoria local | **Spread proyectado:** {pred['expected_point_margin']:+.1f} pts")
             exp_gauge = f"El modelo de Regresión Logística proyecta una probabilidad de victoria del {pred['home_prob_pct']}% para {home_team['short_name']} (con margen estimado de {abs(pred['expected_point_margin']):.1f} puntos). El factor localía compensa el diferencial de posesiones."
-            render_ai_interactive_button("💡 Ver Análisis IA del Pronóstico", exp_gauge, key_id="btn_ai_gauge")
+            render_ai_interactive_button("Ver Análisis IA del Pronóstico", exp_gauge, key_id="btn_ai_gauge")
             
         with col_radar:
             radar_fig = create_radar_comparison(
@@ -630,9 +629,8 @@ with tab_encuentro:
             )
             st.plotly_chart(radar_fig, use_container_width=True, theme="streamlit")
             exp_radar = analyzer.explain_chart_radar(home_team["short_name"], away_team["short_name"], home_stats, away_stats)
-            render_ai_interactive_button("💡 Ver Análisis IA del Radar Táctico", exp_radar, key_id="btn_ai_radar_sched")
+            render_ai_interactive_button("Ver Análisis IA del Radar Táctico", exp_radar, key_id="btn_ai_radar_sched")
 
-    # Fila adicional: Evolución temporal de 5 juegos y Cuadrante de la liga
     col_roll, col_quad = st.columns([6, 6])
     history_h = loader.get_team_history(home_id)
     history_a = loader.get_team_history(away_id)
@@ -646,14 +644,14 @@ with tab_encuentro:
         )
         st.plotly_chart(roll_fig, use_container_width=True, theme="streamlit")
         exp_roll = analyzer.explain_chart_rolling(home_team["short_name"], away_team["short_name"], history_h, history_a)
-        render_ai_interactive_button("💡 Ver Análisis IA de Inercia Reciente", exp_roll, key_id="btn_ai_roll")
+        render_ai_interactive_button("Ver Análisis IA de Inercia Reciente", exp_roll, key_id="btn_ai_roll")
         
     with col_quad:
         st.subheader("Cuadrante de Eficiencia en la Liga (Plotly)")
         quad_fig = create_league_efficiency_quadrant(standings_df, home_id, away_id)
         st.plotly_chart(quad_fig, use_container_width=True, theme="streamlit")
         exp_quad = analyzer.explain_chart_quadrant(home_team["short_name"], away_team["short_name"], standings_df, home_id, away_id)
-        render_ai_interactive_button("💡 Ver Análisis IA del Cuadrante", exp_quad, key_id="btn_ai_quad")
+        render_ai_interactive_button("Ver Análisis IA del Cuadrante", exp_quad, key_id="btn_ai_quad")
 
 
 # =============================================================
@@ -661,14 +659,11 @@ with tab_encuentro:
 # =============================================================
 with tab_modelado:
     st.markdown("### Resultados del Modelado Estadístico y Predictivo")
-    st.markdown("Visualizaciones de rigor científico generadas con **Matplotlib** para exponer la arquitectura, calibración y proyecciones estocásticas del modelo.")
+    st.markdown("Visualizaciones generadas con **Matplotlib** para exponer la arquitectura, calibración y proyecciones aleatorias del modelo.")
     
-    # ---------------------------------------------------------
-    # SELECTOR GLOBAL DE EQUIPO Y PERFIL VISUAL DESTACADO
-    # ---------------------------------------------------------
     st.markdown('<div class="filter-card">', unsafe_allow_html=True)
     team_model_select = st.selectbox(
-        "Seleccionar equipo para análisis de modelado y proyección estocástica:",
+        "Seleccionar equipo para análisis de modelado y proyección aleatoria:",
         options=teams_df["name"].tolist(),
         index=0,
         help="Elige el equipo para desplegar su ficha de rendimiento y distribución de cierre de temporada."
@@ -680,7 +675,6 @@ with tab_modelado:
     team_stats_mc = standings_df[standings_df["team_id"] == t_id_mc].iloc[0]
     team_mc_data = mc_summary[mc_summary["team_id"] == t_id_mc].iloc[0]
     
-    # TARJETA PERFIL DE EQUIPO
     p_color = get_contrast_team_color(team_obj_mc.get("primary_color", "#38BDF8"), fallback="#38BDF8")
         
     st.markdown(f"""
@@ -729,9 +723,8 @@ with tab_modelado:
     </div>
     """, unsafe_allow_html=True)
     
-    # Botón IA para la proyección del equipo seleccionado
     exp_team_profile = analyzer.explain_chart_monte_carlo(team_model_select, team_mc_data)
-    render_ai_interactive_button(f"🤖 Ver Diagnóstico IA de Proyección para {team_obj_mc['short_name']}", exp_team_profile, key_id="btn_ai_profile_proj", button_type="primary")
+    render_ai_interactive_button(f"Ver Diagnóstico IA de Proyección para {team_obj_mc['short_name']}", exp_team_profile, key_id="btn_ai_profile_proj", button_type="primary")
     
     m = predictor.metrics
     c1, c2, c3, c4 = st.columns(4)
@@ -741,44 +734,38 @@ with tab_modelado:
     c4.metric("Partidos de Muestra", f"{m.get('n_samples', 0)}")
     st.markdown("---")
     
-    # 1. Matplotlib: Coeficientes y Odds Ratios
     st.subheader("1. Coeficientes e Importancia de Variables (Matplotlib)")
     st.caption("Muestra el impacto relativo y la razón de momios (Odds Ratio e^β) de cada variable en la probabilidad de ganar.")
     fig_coef = plot_model_coefficients(predictor)
     st.pyplot(fig_coef)
     
-    # Botón interactivo IA para Coeficientes
     coef_summary_df = predictor.get_coefficients_summary()
     exp_coef = analyzer.explain_chart_coefficients(coef_summary_df)
-    render_ai_interactive_button("💡 Ver Explicación IA de Coeficientes", exp_coef, key_id="btn_ai_coef")
+    render_ai_interactive_button("Ver Explicación IA de Coeficientes", exp_coef, key_id="btn_ai_coef")
     
     with st.expander("Ver tabla completa de Odds Ratios y significancia"):
         st.dataframe(coef_summary_df, use_container_width=True)
         
     st.markdown("---")
     
-    # 2. Matplotlib: Calibración y Curva ROC
     st.subheader("2. Curva de Calibración Probabilística y Curva ROC (Matplotlib)")
     st.caption("Verifica que las probabilidades predichas coincidan con la frecuencia empírica real (calibración sin sobreconfianza).")
     fig_calib = plot_model_calibration_and_roc(predictor)
     st.pyplot(fig_calib)
     
-    # Botón interactivo IA para Calibración y ROC
     exp_calib = analyzer.explain_chart_calibration_roc(predictor.metrics)
-    render_ai_interactive_button("💡 Ver Explicación IA de Calibración y ROC", exp_calib, key_id="btn_ai_calib")
+    render_ai_interactive_button("Ver Explicación IA de Calibración y ROC", exp_calib, key_id="btn_ai_calib")
     
     st.markdown("---")
     
-    # 3. Matplotlib: Monte Carlo
-    st.subheader(f"3. Simulación Estocástica Monte Carlo de Cierre de Temporada (Matplotlib)")
+    st.subheader(f"3. Simulación Aleatoria Monte Carlo de Cierre de Temporada (Matplotlib)")
     st.caption(f"Distribución de probabilidad para la posición final de {team_model_select} tras N=400 simulaciones completas.")
     
     fig_mc = plot_monte_carlo_distribution(mc_positions, team_model_select, t_id_mc, p_color)
     st.pyplot(fig_mc)
     
-    # Botón interactivo IA para Monte Carlo
     exp_mc = analyzer.explain_chart_monte_carlo(team_model_select, team_mc_data)
-    render_ai_interactive_button(f"💡 Ver Explicación IA de Simulación Monte Carlo", exp_mc, key_id="btn_ai_mc")
+    render_ai_interactive_button(f"Ver Explicación IA de Simulación Monte Carlo", exp_mc, key_id="btn_ai_mc")
     
     p1, p2, p3 = st.columns(3)
     p1.markdown(f"""
@@ -836,7 +823,7 @@ with tab_tabla:
     diag_state_key = f"state_diag_{t_id_diag}"
     col_d_btn, col_d_hint = st.columns([4, 6])
     with col_d_btn:
-        if st.button(f"🤖 Generar Diagnóstico IA para {team_diag_name}", key=f"btn_diag_{t_id_diag}", type="primary", use_container_width=True):
+        if st.button(f"Generar Diagnóstico IA para {team_diag_name}", key=f"btn_diag_{t_id_diag}", type="primary", use_container_width=True):
             st.session_state[diag_state_key] = True
             
     if st.session_state.get(diag_state_key, False):
@@ -933,7 +920,7 @@ with tab_visorias:
             )
             st.plotly_chart(scatter_fig, use_container_width=True, theme="streamlit")
             exp_scat = analyzer.explain_chart_scouting_scatter(team_obj_scout["short_name"], roster)
-            render_ai_interactive_button("💡 Ver Análisis IA de Minutos vs Puntos", exp_scat, key_id="btn_ai_scat")
+            render_ai_interactive_button("Ver Análisis IA de Minutos vs Puntos", exp_scat, key_id="btn_ai_scat")
             
         with col_bar:
             bar_fig = create_top_scorers_bar(
@@ -943,7 +930,7 @@ with tab_visorias:
             )
             st.plotly_chart(bar_fig, use_container_width=True, theme="streamlit")
             exp_top = f"Ranking de máximos referentes de {team_obj_scout['short_name']} en puntos por juego (PPG). Los dos máximos anotadores asumen el mayor volumen de posesiones finales del esquema ofensivo."
-            render_ai_interactive_button("💡 Ver Análisis IA de Referentes Anotadores", exp_top, key_id="btn_ai_top")
+            render_ai_interactive_button("Ver Análisis IA de Referentes Anotadores", exp_top, key_id="btn_ai_top")
             
         st.markdown("---")
         
@@ -1014,7 +1001,7 @@ with tab_visorias:
             )
             st.plotly_chart(radar_fig, use_container_width=True, theme="streamlit")
             exp_p_radar = f"Perfil polar del atleta {player_data['name']} comparado con la media de su equipo. Evalúa la distribución de minutos, capacidad resolutiva de tiro y presencia en tablero."
-            render_ai_interactive_button(f"💡 Ver Análisis IA de la Huella Estadística", exp_p_radar, key_id=f"btn_ai_prad_{player_data['player_id']}")
+            render_ai_interactive_button(f"Ver Análisis IA de la Huella Estadística", exp_p_radar, key_id=f"btn_ai_prad_{player_data['player_id']}")
             
         with c_card:
             p_dorsal = format_dorsal_table(player_data.get("jersey"))
@@ -1063,7 +1050,7 @@ with tab_visorias:
             
             # Botón interactivo para ver la evaluación táctica de la IA
             p_eval_key = f"p_eval_state_{player_data['player_id']}"
-            if st.button(f"🤖 Ver Evaluación Táctica IA de {player_data['name']}", key=f"btn_p_eval_{player_data['player_id']}", type="secondary", use_container_width=True):
+            if st.button(f"Ver Evaluación Táctica IA de {player_data['name']}", key=f"btn_p_eval_{player_data['player_id']}", type="secondary", use_container_width=True):
                 st.session_state[p_eval_key] = True
                 
             if st.session_state.get(p_eval_key, False):
@@ -1166,7 +1153,7 @@ with tab_visorias:
                 
             # Botón interactivo para ver el dictamen comparativo de la IA
             exp_cmp = analyzer.explain_player_comparison(p1_data, p2_data, team_cmp_1_obj["short_name"], team_cmp_2_obj["short_name"])
-            render_ai_interactive_button("💡 Ver Dictamen Comparativo IA de Jugadores", exp_cmp, key_id="btn_ai_cmp_eval")
+            render_ai_interactive_button("Ver Dictamen Comparativo IA de Jugadores", exp_cmp, key_id="btn_ai_cmp_eval")
         else:
             st.info(f"Uno de los equipos seleccionados no tiene atletas registrados en la posición de {cmp_position}.")
             

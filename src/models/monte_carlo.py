@@ -1,11 +1,3 @@
-"""
-monte_carlo.py
-Simulador estocástico Monte Carlo de la temporada restante de Liga ABE.
-Simula miles de escenarios de los partidos pendientes usando las probabilidades
-calculadas por el modelo predictivo, generando distribuciones probabilísticas
-de posición final, probabilidad de clasificación al 'Ocho Grandes' y riesgo de descenso.
-"""
-
 import numpy as np
 import pandas as pd
 
@@ -16,11 +8,6 @@ class ABEMonteCarloSimulator:
         self.loader = data_loader
         
     def simulate_season(self, n_simulations=500, random_seed=42):
-        """
-        Ejecuta N simulaciones del resto de la temporada.
-        Retorna un DataFrame con métricas consolidadas por equipo
-        y la matriz completa de posiciones para visualizaciones en histograma/KDE.
-        """
         np.random.seed(random_seed)
         
         matches_df = self.loader.get_matches()
@@ -30,7 +17,6 @@ class ABEMonteCarloSimulator:
         teams_df = self.loader.get_teams()
         team_ids = teams_df["id"].tolist()
         
-        # Precomputar probabilidades de victoria de cada partido pendiente
         match_probs = []
         for _, match in scheduled_matches.iterrows():
             pred = self.predictor.predict_matchup(match["home_id"], match["away_id"], standings_df)
@@ -41,18 +27,15 @@ class ABEMonteCarloSimulator:
                 "p_home": pred["home_win_prob"]
             })
             
-        # Victorias y derrotas actuales
         current_w = dict(zip(standings_df["team_id"], standings_df["W"]))
         current_l = dict(zip(standings_df["team_id"], standings_df["L"]))
         current_diff = dict(zip(standings_df["team_id"], standings_df["DIFF"]))
         
-        # Matriz de posiciones finales: filas = equipos, columnas = número de simulación
         team_positions = {tid: np.zeros(n_simulations, dtype=int) for tid in team_ids}
         team_final_wins = {tid: np.zeros(n_simulations, dtype=int) for tid in team_ids}
         
         num_matches = len(match_probs)
         if num_matches == 0:
-            # Si no hay partidos pendientes, retornar posición actual
             current_pos = dict(zip(standings_df["team_id"], standings_df["Pos"]))
             summary = []
             for tid in team_ids:
@@ -76,7 +59,6 @@ class ABEMonteCarloSimulator:
         away_ids = [m["away_id"] for m in match_probs]
         
         for sim_idx in range(n_simulations):
-            # Tiradas aleatorias para todos los partidos pendientes de una vez
             random_draws = np.random.rand(num_matches)
             home_wins = random_draws < p_homes
             
@@ -84,10 +66,7 @@ class ABEMonteCarloSimulator:
             sim_diff = current_diff.copy()
             
             for is_hw, h_id, a_id in zip(home_wins, home_ids, away_ids):
-                # Margen simulado simple
-                margin = int(np.random.normal(8, 5))
-                margin = max(1, margin)
-                
+                margin = max(1, int(np.random.normal(8, 5)))
                 if is_hw:
                     sim_w[h_id] += 1
                     sim_diff[h_id] += margin

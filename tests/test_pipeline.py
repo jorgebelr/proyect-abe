@@ -130,7 +130,7 @@ def run_all_tests():
     print(f"    Ejemplo diagnóstico: '{team_diag['scoring_dependency']}'")
     print(f" -> Explicaciones IA generadas para todas las gráficas.")
     
-    print("\n✅ TODAS LAS PRUEBAS CON DATOS OFICIALES PASARON EXITOSAMENTE.")
+    print("\nTODAS LAS PRUEBAS CON DATOS OFICIALES PASARON EXITOSAMENTE.")
 
 
 if __name__ == "__main__":

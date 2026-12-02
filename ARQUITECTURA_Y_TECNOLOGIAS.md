@@ -27,7 +27,7 @@ Todo ello integrado con un **Agente IA** que genera explicaciones en lenguaje na
 | **Visualización Científica** | Matplotlib / Seaborn | 3.8+ / 0.13+ | Gráficos estáticos de rigor académico para evaluación de modelos estadísticos. |
 | **Manipulación de Datos** | Pandas & NumPy | 2.0+ / 1.26+ | Procesamiento vectorial, cálculo de tablas de clasificación, índices ELO y métricas avanzadas. |
 | **Machine Learning** | Scikit-Learn | 1.3+ | Regresión logística multivariable, escalado de variables (`StandardScaler`), curvas ROC y matrices de confusión. |
-| **Simulación Estocástica** | Métodos Monte Carlo (NumPy) | Vectorizado | Generación de 500 escenarios posibles de marcador por encuentro. |
+| **Simulación Aleatoria** | Métodos Monte Carlo (NumPy) | Vectorizado | Generación de 500 escenarios posibles de marcador por encuentro. |
 | **Web Scraping & APIs** | Requests / Urllib | HTTPS REST | Extracción y sincronización de datos de la API oficial de la Liga ABE y Genius Sports. |
 | **Estilos y UX** | CSS3 Moderno | Media Queries | Adaptación automática a temas Claro y Oscuro del sistema operativo (`prefers-color-scheme`). |
 
@@ -92,7 +92,7 @@ El sistema utiliza tres capas analíticas complementarias:
 2. Regresión Logística Calibrada (Transforma diferencias ELO, racha y puntos en %)
        │
        ▼
-3. Simulación de Monte Carlo (500 iteraciones estocásticas de marcador)
+3. Simulación de Monte Carlo (500 iteraciones aleatorias de marcador)
 ```
 
 1. **Sistema de Puntuación ELO**:
@@ -136,7 +136,7 @@ La aplicación implementa una interfaz dividida en **4 secciones temáticas supe
   - **Curva ROC-AUC**: Demuestra la capacidad de discriminación estadística frente al azar.
   - **Pesos de Coeficientes**: Qué factores importan más para ganar (defensa, racha, localía).
   - **Curva de Calibración**: Demuestra que si el modelo predice 80% de probabilidad, el equipo gana efectivamente el 80% de las veces.
-  - **Distribución de Monte Carlo**: Densidad estocástica de los 500 escenarios proyectados.
+  - **Distribución de Monte Carlo**: Densidad aleatoria de los 500 escenarios proyectados.
 
 #### 3. Pestaña «Tabla General»
 - **Tabla Oficial de Posiciones**: Métricas completas (Partidos, Victorias, Derrotas, Puntos a Favor, Puntos en Contra, Diferencia, Racha).
@@ -175,7 +175,7 @@ La aplicación no impone un color fijo, sino que respeta la configuración del s
 
 Además:
 - Las gráficas de Plotly utilizan `theme="streamlit"` con fondos transparentes (`rgba(0,0,0,0)`), de modo que el lienzo gráfico se integra de manera nativa sin recuadros grises desentonados.
-- Los emojis fueron eliminados de la estructura estática (títulos, tablas, pestañas) y se reservaron exclusivamente para cuando el Agente IA interactúa con el usuario (`🤖`, `💡`, `🧠`).
+- Los emojis fueron eliminados de toda la interfaz y del código fuente para mantener una estética limpia y profesional.
 
 ---
 

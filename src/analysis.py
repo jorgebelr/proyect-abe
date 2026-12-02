@@ -308,7 +308,7 @@ class ABEAutomatedAnalysis:
         target_zone = "la zona de 'Ocho Grandes' (Playoffs)" if p_playoff >= 60 else ("permanencia en División I" if p_relegation < 30 else "alerta de descenso")
         
         return (
-            f"Tras ejecutar cientos de simulaciones estocásticas de los encuentros restantes de la fase regular, la distribución "
+            f"Tras ejecutar cientos de simulaciones aleatorias de los encuentros restantes de la fase regular, la distribución "
             f"proyecta a **{team_name}** en una posición media esperada de **{mean_pos:.1f}ª** (intervalo de confianza del 90%: [{ci_l}ª a {ci_h}ª]). "
             f"Cuenta con un **{p_playoff:.1f}%** de probabilidad de clasificar a los Ocho Grandes, **{p_safe:.1f}%** de permanencia y **{p_relegation:.1f}%** de riesgo de descenso, "
             f"consolidando su proyección deportiva en {target_zone}."
