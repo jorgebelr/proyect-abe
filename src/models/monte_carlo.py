@@ -76,8 +76,7 @@ class ABEMonteCarloSimulator:
                     sim_diff[a_id] += margin
                     sim_diff[h_id] -= margin
                     
-            # Determinar orden final de la temporada en esta simulación
-            # Criterio: victorias descendente, luego diferencial descendente
+            # Si hay empate en victorias y diferencial, el orden se resuelve al azar.
             ranked = sorted(
                 team_ids,
                 key=lambda tid: (sim_w[tid], sim_diff[tid], np.random.rand()),
@@ -89,13 +88,13 @@ class ABEMonteCarloSimulator:
                 team_positions[tid][sim_idx] = pos
                 team_final_wins[tid][sim_idx] = sim_w[tid]
                 
-        # Construir resumen estadístico
         summary_rows = []
         name_map = dict(zip(teams_df["id"], teams_df["name"]))
         color_map = dict(zip(teams_df["id"], teams_df["primary_color"]))
         
         num_total_teams = len(team_ids)
-        relegation_cutoff = num_total_teams - 1  # Últimos 2 puestos descienden
+        # Los dos últimos puestos corresponden al descenso.
+        relegation_cutoff = num_total_teams - 1
         
         for tid in team_ids:
             pos_arr = team_positions[tid]

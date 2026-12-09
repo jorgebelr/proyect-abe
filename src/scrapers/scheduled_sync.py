@@ -26,14 +26,12 @@ def run_full_sync():
     print(f"[{start_time.strftime('%Y-%m-%d %H:%M:%S')}] Iniciando sincronización programada...")
     print(f"=======================================================")
     
-    # 1. Partidos, calendario y tabla de posiciones oficial
     try:
         print("\n1/2 Sincronizando partidos y resultados oficiales de abemexico.org...")
         sync_all_official_data()
     except Exception as e:
         print(f"Error al sincronizar partidos: {e}")
         
-    # 2. Plantillas oficiales y estadísticas avanzadas de Genius Sports
     try:
         print("\n2/2 Sincronizando plantillas y estadísticas avanzadas de Genius Sports...")
         sync_all_genius_rosters()
@@ -58,10 +56,9 @@ def run_daily_scheduler(target_hour=6, target_minute=0):
         now = datetime.now()
         if now.hour == target_hour and now.minute == target_minute:
             run_full_sync()
-            # Esperar 65 segundos para no ejecutar dos veces en el mismo minuto
+            # Se espera más de un minuto para evitar repetir la sincronización.
             time.sleep(65)
         else:
-            # Comprobar cada 30 segundos
             time.sleep(30)
 
 

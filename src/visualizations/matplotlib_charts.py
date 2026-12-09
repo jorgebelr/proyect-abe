@@ -50,10 +50,8 @@ def plot_model_coefficients(predictor):
     
     bars = ax.barh(y_pos, coefs, color=colors, alpha=0.9, height=0.55, edgecolor="none")
     
-    # Línea vertical neutra en 0
     ax.axvline(0, color="#94A3B8", linestyle="-", linewidth=1.2, alpha=0.8)
     
-    # Etiquetas con los valores de Odds Ratio
     for idx, (bar, odd, coef) in enumerate(zip(bars, odds, coefs)):
         x_offset = 0.03 if coef >= 0 else -0.03
         ha = "left" if coef >= 0 else "right"
@@ -73,7 +71,6 @@ def plot_model_coefficients(predictor):
     ax.set_xlabel("Impacto en Log-Odds de Victoria Local (Estandarizado)", fontweight="bold", color="#E2E8F0")
     ax.set_title("Explicabilidad del Modelo: Coeficientes e Impacto de Factores (Odds Ratio)", pad=12, fontweight="bold", color="#F8FAFC")
     
-    # Leyenda indicativa
     max_c = max(abs(coefs.min()), abs(coefs.max()))
     ax.set_xlim(-max_c * 1.35, max_c * 1.35)
     
@@ -100,7 +97,6 @@ def plot_model_calibration_and_roc(predictor):
     ax1.set_facecolor("#0F172A")
     ax2.set_facecolor("#0F172A")
     
-    # Panel 1: Curva de Calibración
     prob_true, prob_pred = calibration_curve(y_true, y_prob, n_bins=6, strategy="quantile")
     
     ax1.plot([0, 1], [0, 1], linestyle="--", color="#64748B", label="Perfectamente calibrado")
@@ -115,7 +111,6 @@ def plot_model_calibration_and_roc(predictor):
     for text in leg1.get_texts():
         text.set_color("#F8FAFC")
     
-    # Panel 2: Curva ROC
     fpr, tpr, _ = roc_curve(y_true, y_prob)
     roc_auc = auc(fpr, tpr)
     
@@ -158,15 +153,10 @@ def plot_monte_carlo_distribution(sim_positions, team_name, team_id, primary_col
     num_teams = len(sim_positions) if sim_positions else 19
     relegation_cutoff = num_teams - 1
 
-    # Zonas de la Liga ABE
-    # Ocho Grandes: [0.5, 8.5]
     ax.axvspan(0.5, 8.5, color="#10B981", alpha=0.18, label="Clasificación 'Ocho Grandes' (1º - 8º)")
-    # Permanencia
     ax.axvspan(8.5, relegation_cutoff - 0.5, color="#F59E0B", alpha=0.15, label=f"Permanencia División I (9º - {relegation_cutoff-1}º)")
-    # Descenso
     ax.axvspan(relegation_cutoff - 0.5, num_teams + 0.5, color="#EF4444", alpha=0.22, label=f"Zona de Descenso a Div. II ({relegation_cutoff}º - {num_teams}º)")
     
-    # Conteo por posición (1 a num_teams)
     bins = np.arange(0.5, num_teams + 1.5, 1)
     counts, edges, patches = ax.hist(
         positions,
@@ -178,13 +168,11 @@ def plot_monte_carlo_distribution(sim_positions, team_name, team_id, primary_col
         density=True
     )
     
-    # Estadísticas clave
     mean_val = np.mean(positions)
     median_val = np.median(positions)
     p05 = np.percentile(positions, 5)
     p95 = np.percentile(positions, 95)
     
-    # Línea de media esperada
     ax.axvline(mean_val, color="#F8FAFC", linestyle="-", linewidth=2.0, label=f"Media Esperada: {mean_val:.1f}º")
     ax.axvline(p05, color="#94A3B8", linestyle=":", linewidth=1.5)
     ax.axvline(p95, color="#94A3B8", linestyle=":", linewidth=1.5, label=f"Intervalo 90% [{p05:.0f}º, {p95:.0f}º]")

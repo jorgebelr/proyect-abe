@@ -14,7 +14,6 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-# Configurar path raíz
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from src.data_loader import ABEDataLoader, format_date_es
@@ -39,14 +38,12 @@ from src.visualizations.matplotlib_charts import (
 )
 from src.analysis import ABEAutomatedAnalysis
 
-# Configuración de página
 st.set_page_config(
     page_title="Liga ABE Analytics | Temporada 2026-2027",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# Estilos CSS optimizados para un MODO NOCTURNO profesional, oscuro y altamente legible
 st.markdown("""
 <style>
     /* 1. Fondo de la aplicación y tipografía global */
@@ -359,12 +356,10 @@ def load_system():
     return loader, predictor, mc_summary, mc_positions, analyzer
 
 
-# Cargar estado
 loader, predictor, mc_summary, mc_positions, analyzer = load_system()
 teams_df = loader.get_teams()
 standings_df = loader.get_standings()
 
-# ENCABEZADO SUPERIOR
 st.markdown("""
 <div class="header-container">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
@@ -380,9 +375,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# -------------------------------------------------------------
-# TIRA SUPERIOR DE PESTAÑAS (NAVEGACIÓN PRINCIPAL)
-# -------------------------------------------------------------
+# Navegación principal
 tab_encuentro, tab_modelado, tab_tabla, tab_visorias = st.tabs([
     "Encuentro del Día",
     "Resultados del Modelado",
@@ -390,21 +383,16 @@ tab_encuentro, tab_modelado, tab_tabla, tab_visorias = st.tabs([
     "Visoría de Jugadores"
 ])
 
-# =============================================================
-# PESTAÑA 1: ENCUENTRO DEL DÍA
-# =============================================================
+# Encuentro del día
 with tab_encuentro:
-    # CAJA DE FILTRADO DIRECTO EN LA VENTANA
     st.markdown('<div class="filter-card">', unsafe_allow_html=True)
     st.markdown("##### Selector de Encuentro y Fecha")
     
     col_f1, col_f2 = st.columns([5, 7])
     
-    # 1. Selector de Fecha (número de día, mes en letra, año)
     dates_info = loader.get_available_dates_info()
     date_labels = [d["full_label"] for d in dates_info]
     
-    # Índice por defecto: jornada más próxima automáticamente
     default_date_idx = loader.get_default_date_index()
             
     with col_f1:
@@ -418,7 +406,6 @@ with tab_encuentro:
         selected_date_raw = selected_date_obj["raw"]
         selected_date_display = selected_date_obj["display"]
 
-    # 2. Selector del Encuentro programado en esa fecha
     matches_on_date = loader.get_matches_for_date(selected_date_raw)
     
     match_options_labels = []
@@ -445,7 +432,6 @@ with tab_encuentro:
             help="Partidos disputados o en agenda para esta fecha en la Liga ABE."
         )
 
-    # Si se selecciona duelo personalizado
     is_custom = (selected_match_choice == custom_duel_lbl)
     if is_custom:
         c_h, c_a = st.columns(2)
@@ -467,13 +453,11 @@ with tab_encuentro:
         
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # Datos de los equipos seleccionados
     home_team = loader.get_team_by_id(home_id)
     away_team = loader.get_team_by_id(away_id)
     home_stats = standings_df[standings_df["team_id"] == home_id].iloc[0]
     away_stats = standings_df[standings_df["team_id"] == away_id].iloc[0]
 
-    # TARJETA PRINCIPAL DEL PARTIDO (ADAPTADA A MODO CLARO Y OSCURO)
     st.markdown(f"""
     <div class="match-scoreboard-card">
         <div style="text-align: center; margin-bottom: 12px;">
@@ -496,7 +480,6 @@ with tab_encuentro:
     </div>
     """, unsafe_allow_html=True)
 
-    # Duelo de figuras y duplas anotadoras oficiales
     h_players = loader.get_team_players(home_id)
     a_players = loader.get_team_players(away_id)
     
@@ -513,12 +496,8 @@ with tab_encuentro:
                 d_str = f"#{int(float(pl['jersey']))}" if pd.notna(pl['jersey']) and str(pl['jersey']).lower() != 'nan' else "S/N"
                 st.markdown(f"- **{pl['name']}** ({d_str} · {pl['position']}): `{pl['ppg']:.1f} PPG` | `{pl['rpg']:.1f} RPG` | `{pl['apg']:.1f} APG`")
 
-    # ---------------------------------------------------------
-    # ANIMACIÓN Y BOTÓN: "CONSEJO IA"
-    # ---------------------------------------------------------
     st.markdown("#### Inteligencia Artificial del Encuentro")
     
-    # Clave de estado para persistir el análisis al interactuar
     session_ai_key = f"ai_advice_{home_id}_{away_id}_{selected_date_raw}_{match_status}"
     
     col_btn, col_hint = st.columns([3, 7])
@@ -532,7 +511,7 @@ with tab_encuentro:
 
     if st.session_state.get(session_ai_key, False):
         with st.spinner("Analizando variables tácticas, Four Factors, localía y tendencias recientes..."):
-            time.sleep(0.5)  # Animación de procesamiento
+            time.sleep(0.5)
             
         st.markdown('<div class="ai-box">', unsafe_allow_html=True)
         if match_status == "FINISHED":
@@ -540,7 +519,7 @@ with tab_encuentro:
             st.markdown(f"### Conclusión Táctica del Partido (Post-Game)")
             st.markdown(f"**Vencedor:** <b>{diag['winner_name']}</b> por diferencia de {diag['margin']} puntos.", unsafe_allow_html=True)
             
-            # Efecto typewriter / streaming de la síntesis
+            # La síntesis se muestra poco a poco para facilitar la lectura.
             def stream_text():
                 words = diag['summary_text'].split(" ")
                 for w in words:
@@ -570,9 +549,6 @@ with tab_encuentro:
 
     st.markdown("---")
 
-    # ---------------------------------------------------------
-    # SECCIÓN DE VISUALIZACIONES INTERACTIVAS (PLOTLY) CON BOTÓN IA
-    # ---------------------------------------------------------
     if match_status == "FINISHED":
         st.subheader("Estadísticas Oficiales y Desglose del Partido (Plotly)")
         col_box, col_radar = st.columns([6, 6])
@@ -654,9 +630,7 @@ with tab_encuentro:
         render_ai_interactive_button("Ver Análisis IA del Cuadrante", exp_quad, key_id="btn_ai_quad")
 
 
-# =============================================================
-# PESTAÑA 2: RESULTADOS DEL MODELADO (MATPLOTLIB) CON PERFIL DE EQUIPO
-# =============================================================
+# Resultados del modelado
 with tab_modelado:
     st.markdown("### Resultados del Modelado Estadístico y Predictivo")
     st.markdown("Visualizaciones generadas con **Matplotlib** para exponer la arquitectura, calibración y proyecciones aleatorias del modelo.")
@@ -793,9 +767,7 @@ with tab_modelado:
     """, unsafe_allow_html=True)
 
 
-# =============================================================
-# PESTAÑA 3: TABLA GENERAL Y DIAGNÓSTICO
-# =============================================================
+# Tabla general y diagnóstico
 with tab_tabla:
     st.markdown("### Tabla de Posiciones y Clasificación General")
     st.caption("Actualizada con partidos disputados y datos oficiales de la Liga ABE.")
@@ -819,7 +791,6 @@ with tab_tabla:
     t_id_diag = dict(zip(teams_df["name"], teams_df["id"]))[team_diag_name]
     team_diag = analyzer.generate_team_diagnosis(t_id_diag, mc_summary)
     
-    # Botón interactivo para ver la opinión de la IA
     diag_state_key = f"state_diag_{t_id_diag}"
     col_d_btn, col_d_hint = st.columns([4, 6])
     with col_d_btn:
@@ -851,14 +822,11 @@ with tab_tabla:
                 st.markdown(f"- {w}")
 
 
-# =============================================================
-# PESTAÑA 4: VISORÍA DE JUGADORES (SCOUTING) Y COMPARATIVA FRENTE A FRENTE
-# =============================================================
+# Visoría de jugadores
 with tab_visorias:
     st.markdown("### Módulo de Visoría de Jugadores y Plantillas Oficiales")
     st.caption("Base de datos de 313 estudiantes-atletas verificados de la División I Varonil (Genius Sports y portal ABE).")
     
-    # Filtros interactivos
     st.markdown('<div class="filter-card">', unsafe_allow_html=True)
     col_scout_t, col_scout_p, col_scout_s = st.columns([5, 4, 3])
     
@@ -878,7 +846,6 @@ with tab_visorias:
     team_obj_scout = loader.get_team_by_id(t_id_scout)
     full_roster = loader.get_team_players(t_id_scout)
     
-    # Filtrado dinámico
     roster = full_roster.copy()
     if pos_filter:
         roster = roster[roster["position"].isin(pos_filter)]
@@ -886,7 +853,6 @@ with tab_visorias:
         roster = roster[roster["name"].str.contains(name_search.strip(), case=False, na=False)]
         
     if not roster.empty:
-        # Métricas clave de la plantilla
         top_scorer = roster.sort_values("ppg", ascending=False).iloc[0]
         top_reb = roster.sort_values("rpg", ascending=False).iloc[0]
         top_ast = roster.sort_values("apg", ascending=False).iloc[0]
@@ -909,7 +875,6 @@ with tab_visorias:
         
         st.markdown("---")
         
-        # 1. Gráficos Plotly para Visoría
         st.subheader(f"Análisis Gráfico de la Plantilla: {team_scout_name} (Plotly)")
         col_scatter, col_bar = st.columns([6, 6])
         with col_scatter:
@@ -934,7 +899,6 @@ with tab_visorias:
             
         st.markdown("---")
         
-        # 2. Tabla oficial de jugadores
         st.subheader("Plantilla Oficial Registrada (Roster Completo)")
         
         roster_disp = roster[[
@@ -974,7 +938,6 @@ with tab_visorias:
         st.dataframe(roster_disp, use_container_width=True, hide_index=True)
         st.markdown("---")
         
-        # 3. Ficha individual de visoría (Scouting Individual con Radar)
         st.subheader("Ficha Individual de Visoría y Perfil de Rendimiento")
         
         player_choices = full_roster["name"].tolist()
@@ -1008,7 +971,6 @@ with tab_visorias:
             team_ppg_val = standings_df[standings_df["team_id"] == t_id_scout]["PPG"].iloc[0]
             share_pct = round((player_data["ppg"] / team_ppg_val * 100), 1) if team_ppg_val > 0 else 0
             
-            # Evaluación táctica automática
             eval_points = []
             if player_data["is_starter"]:
                 eval_points.append("Pieza angular del quinteto inicial en el esquema táctico.")
@@ -1048,7 +1010,6 @@ with tab_visorias:
             </div>
             """, unsafe_allow_html=True)
             
-            # Botón interactivo para ver la evaluación táctica de la IA
             p_eval_key = f"p_eval_state_{player_data['player_id']}"
             if st.button(f"Ver Evaluación Táctica IA de {player_data['name']}", key=f"btn_p_eval_{player_data['player_id']}", type="secondary", use_container_width=True):
                 st.session_state[p_eval_key] = True
@@ -1070,9 +1031,6 @@ with tab_visorias:
             
         st.markdown("---")
         
-        # -----------------------------------------------------
-        # 4. COMPARATIVA FRENTE A FRENTE ENTRE JUGADORES RIVALES (MISMA POSICIÓN)
-        # -----------------------------------------------------
         st.subheader("Duelo Frente a Frente: Comparativa de Jugadores de Misma Posición")
         st.caption("Contrasta directamente a dos atletas que comparten posición táctica entre equipos rivales.")
         
@@ -1121,7 +1079,6 @@ with tab_visorias:
                 st.plotly_chart(cmp_radar_fig, use_container_width=True, theme="streamlit")
                 
             with col_cmp_data:
-                # Tabla comparativa métrica a métrica
                 cmp_df = pd.DataFrame({
                     "Métrica": ["Dorsal", "Rol", "Estatura", "Peso", "Puntos (PPG)", "Rebotes (RPG)", "Asistencias (APG)", "Minutos (MPG)", "% Uso (USG)", "Rating Ofensivo"],
                     f"{p1_data['name']} ({team_cmp_1_obj['short_name']})": [
@@ -1151,7 +1108,6 @@ with tab_visorias:
                 })
                 st.dataframe(cmp_df, use_container_width=True, hide_index=True)
                 
-            # Botón interactivo para ver el dictamen comparativo de la IA
             exp_cmp = analyzer.explain_player_comparison(p1_data, p2_data, team_cmp_1_obj["short_name"], team_cmp_2_obj["short_name"])
             render_ai_interactive_button("Ver Dictamen Comparativo IA de Jugadores", exp_cmp, key_id="btn_ai_cmp_eval")
         else:

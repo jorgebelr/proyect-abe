@@ -91,7 +91,7 @@ def sync_all_official_data(use_cache_if_offline=True):
     equipos_cache = os.path.join(raw_dir, "official_equipos.json")
     players_cache = os.path.join(raw_dir, "official_players_all.json")
 
-    # 1. TABLA OFICIAL
+    # Clasificación oficial.
     print("[1/4] Obteniendo tabla oficial de la Liga ABE (abemexico.org)...")
     try:
         url_t = f"{BASE_URL}/tablaResumen?torneoID={TORNEO_ID_D1_VARONIL}"
@@ -150,7 +150,7 @@ def sync_all_official_data(use_cache_if_offline=True):
     teams_df.to_csv(os.path.join(proc_dir, "teams.csv"), index=False)
     print(f" -> Guardados {len(teams_df)} equipos en data/processed/teams.csv")
 
-    # 2. CALENDARIO Y PARTIDOS
+    # Calendario y resultados de los partidos.
     print("\n[2/4] Obteniendo calendario oficial y partidos de la temporada...")
     try:
         url_j = f"{BASE_URL}/jornadas?torneoID={TORNEO_ID_D1_VARONIL}"
@@ -264,7 +264,7 @@ def sync_all_official_data(use_cache_if_offline=True):
     matches_df.to_csv(os.path.join(proc_dir, "matches.csv"), index=False)
     print(f" -> Guardados {len(matches_df)} partidos oficiales en data/processed/matches.csv")
 
-    # 3. ROSTERS OFICIALES COMPLETOS (434 JUGADORES)
+    # Plantillas oficiales.
     print("\n[3/4] Sincronizando plantillas oficiales de los 19 equipos...")
     try:
         url_eq = f"{BASE_URL}/equipos?torneoID={TORNEO_ID_D1_VARONIL}"

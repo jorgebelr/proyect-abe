@@ -123,22 +123,22 @@ class ABEDataLoader:
             
         today_str = datetime.now().strftime("%Y-%m-%d")
         
-        # 1. Comprobar si hoy tiene partidos
+        # Primero se muestra la jornada de hoy, si tiene partidos.
         for idx, d in enumerate(dates_info):
             if d["raw"] == today_str:
                 return idx
                 
-        # 2. Buscar la fecha futura más próxima con partidos pendientes
+        # Si no hay partidos hoy, se busca la siguiente fecha pendiente.
         for idx, d in enumerate(dates_info):
             if d["raw"] >= today_str and d["finished_matches"] < d["total_matches"]:
                 return idx
                 
-        # 3. Buscar cualquier fecha pendiente en el calendario
+        # Como alternativa, se usa la primera fecha pendiente disponible.
         for idx, d in enumerate(dates_info):
             if d["finished_matches"] < d["total_matches"]:
                 return idx
                 
-        # 4. Fallback: última fecha
+        # Si no quedan partidos, se muestra la fecha más reciente.
         return len(dates_info) - 1
 
     def get_matches_for_date(self, date_str):

@@ -26,7 +26,6 @@ class ABEWinPredictor:
         """
         finished = matches_df[matches_df["status"] == "FINISHED"].copy()
         
-        # Diccionario de búsqueda rápida de métricas de equipos
         team_stats = standings_df.set_index("team_id").to_dict(orient="index")
         
         X = []
@@ -42,19 +41,14 @@ class ABEWinPredictor:
             h_stat = team_stats[h_id]
             a_stat = team_stats[a_id]
             
-            # 1. Dif Net Rating
             diff_net = h_stat["Net_Rating"] - a_stat["Net_Rating"]
-            # 2. Factor Localía
             home_adv = 1.0
-            # 3. Dif % Victorias
             diff_pct = h_stat["PCT"] - a_stat["PCT"]
-            # 4. Dif Forma Reciente
             h_l5_w = int(h_stat["L5"].split("-")[0])
             a_l5_w = int(a_stat["L5"].split("-")[0])
             diff_l5 = (h_l5_w - a_l5_w) / 5.0
-            # 5. Dif eFG%
             diff_efg = h_stat["eFG_Pct"] - a_stat["eFG_Pct"]
-            # 6. Cuidado de balón (menos pérdidas es mejor)
+            # Un valor positivo indica menos pérdidas del equipo local.
             diff_tov = a_stat["TOV_PG"] - h_stat["TOV_PG"]
             
             features = [diff_net, home_adv, diff_pct, diff_l5, diff_efg, diff_tov]
@@ -75,7 +69,6 @@ class ABEWinPredictor:
         self.model.fit(X_scaled, y)
         self.is_trained = True
         
-        # Evaluar métricas
         y_pred = self.model.predict(X_scaled)
         y_prob = self.model.predict_proba(X_scaled)[:, 1]
         
@@ -125,13 +118,11 @@ class ABEWinPredictor:
         prob_home = float(self.model.predict_proba(features_scaled)[0, 1])
         prob_away = 1.0 - prob_home
         
-        # Margen de incertidumbre estadística (intervalo aproximado del 90%)
-        # En muestras deportivas, la incertidumbre estándar típica es ~4-7%
+        # La estimación aumenta cuando la probabilidad está cerca del 50 %.
         uncertainty = 0.05 + 0.03 * (1.0 - abs(prob_home - 0.5) * 2)
         ci_lower = max(0.05, prob_home - 1.645 * uncertainty)
         ci_upper = min(0.95, prob_home + 1.645 * uncertainty)
         
-        # Desglose de contribución por factor (impacto en el logit)
         coefs = self.model.coef_[0]
         factor_impacts = {}
         for name, feat_val, coef in zip(self.feature_names, features_scaled[0], coefs):
@@ -146,7 +137,7 @@ class ABEWinPredictor:
             "away_prob_pct": round(prob_away * 100, 1),
             "ci_90": (round(ci_lower * 100, 1), round(ci_upper * 100, 1)),
             "factor_impacts": factor_impacts,
-            "expected_point_margin": round((prob_home - 0.5) * 20.0, 1)  # Estimación de spread
+            "expected_point_margin": round((prob_home - 0.5) * 20.0, 1)
         }
 
     def get_coefficients_summary(self):

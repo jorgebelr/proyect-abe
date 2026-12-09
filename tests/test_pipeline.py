@@ -48,16 +48,13 @@ def run_all_tests():
     print(f" -> Equipos cargados: {len(teams)}")
     print(f" -> Partidos cargados: {len(matches)} ({len(matches[matches['status'] == 'FINISHED'])} jugados)")
     
-    # 2. Validación de fechas en español
     dates_info = loader.get_available_dates_info()
     print(f" -> Fechas disponibles: {len(dates_info)} (ejemplo: '{dates_info[0]['display']}')")
     
-    # 3. Clasificación
     standings = loader.get_standings()
     assert len(standings) == len(teams)
     print(f" -> Clasificación calculada con éxito para {len(standings)} equipos oficiales.")
     
-    # 4. Predictor y Monte Carlo
     predictor = ABEWinPredictor()
     metrics = predictor.train(matches, standings)
     print(f" -> Modelo entrenado con partidos oficiales: Accuracy={metrics['accuracy']}, ROC-AUC={metrics['roc_auc']}")
@@ -66,7 +63,6 @@ def run_all_tests():
     mc_summary, mc_positions = mc_sim.simulate_season(n_simulations=50)
     print(" -> Predictor y Monte Carlo completados correctamente.")
     
-    # 5. Conclusión de partido finalizado y consejo IA
     analyzer = ABEAutomatedAnalysis(loader)
     finished_matches = matches[matches["status"] == "FINISHED"]
     assert len(finished_matches) > 0
@@ -78,7 +74,6 @@ def run_all_tests():
     print(f" -> Conclusión IA para partido terminado oficial:")
     print(f"    '{conclusion['summary_text'][:110]}...'")
     
-    # 6. Gráficos Plotly y Matplotlib
     t1 = sample_match["home_id"]
     t2 = sample_match["away_id"]
     box_fig = create_match_boxscore_chart(sample_match, "Local", "Visita")
@@ -93,7 +88,6 @@ def run_all_tests():
     assert fig_coef is not None and fig_calib is not None and fig_mc is not None
     print(" -> Todas las figuras de Plotly y Matplotlib verificadas.")
     
-    # 7. Visoría y Plantillas Oficiales de Jugadores (Sin cuerpo técnico)
     players_df = loader.players_df
     assert len(players_df) >= 300 and len(players_df) <= 350, f"Expected ~313 real players without staff, got {len(players_df)}"
     roster_sample = loader.get_team_players(t1)
@@ -103,7 +97,6 @@ def run_all_tests():
     bar_fig = create_top_scorers_bar(roster_sample, "Equipo Oficial")
     radar_player_fig = create_player_radar_chart(roster_sample.iloc[0], roster_sample)
     
-    # 8. Comparativa Frente a Frente de Jugadores (Misma Posición)
     roster_sample_2 = loader.get_team_players(t2)
     cmp_radar_fig = create_player_comparison_radar(
         roster_sample.iloc[0],
@@ -113,7 +106,6 @@ def run_all_tests():
     
     assert scatter_fig is not None and bar_fig is not None and radar_player_fig is not None and cmp_radar_fig is not None
     
-    # 9. Explicaciones de la IA para cada gráfica
     exp_coef = analyzer.explain_chart_coefficients(predictor.get_coefficients_summary())
     exp_calib = analyzer.explain_chart_calibration_roc(predictor.metrics)
     exp_mc = analyzer.explain_chart_monte_carlo("Equipo A", mc_summary.iloc[0])
@@ -122,7 +114,6 @@ def run_all_tests():
     
     assert len(exp_coef) > 20 and len(exp_calib) > 20 and len(exp_mc) > 20 and len(exp_cmp) > 20
     
-    # Verificar diagnóstico con dependencia anotadora real
     team_diag = analyzer.generate_team_diagnosis(t1, mc_summary)
     assert "scoring_dependency" in team_diag
     assert len(team_diag["strengths"]) > 0

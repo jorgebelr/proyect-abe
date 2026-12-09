@@ -17,7 +17,6 @@ def get_contrast_team_color(hex_color, fallback="#38BDF8"):
             r, g, b = tuple(int(clean[i:i+2], 16) for i in (0, 2, 4))
             luminance = (0.299 * r + 0.587 * g + 0.114 * b)
             if luminance < 95:
-                # Si el canal dominante es azul (como los Tecs o UANE)
                 if b >= r and b >= g:
                     return "#38BDF8"  # Azul cielo luminoso
                 elif r >= g and r >= b:
@@ -403,7 +402,6 @@ def create_player_scouting_scatter(roster_df, team_name, primary_color="#38BDF8"
         title=f"<b>Mapa de Minutos vs Puntos: {team_name}</b>"
     )
     
-    # Líneas de referencia (media de minutos y puntos)
     avg_mpg = df["mpg"].mean()
     avg_ppg = df["ppg"].mean()
     fig.add_vline(x=avg_mpg, line_dash="dash", line_color="#94A3B8", annotation_text="Media Minutos")
@@ -469,7 +467,6 @@ def create_player_radar_chart(player_row, team_df, team_color="#38BDF8"):
     team_color = get_contrast_team_color(team_color, fallback="#38BDF8")
     categories = ["Puntos (PPG)", "Rebotes (RPG)", "Asistencias (APG)", "Minutos (MPG)", "% Uso (USG)"]
     
-    # Benchmarks para normalizar a escala 0-100
     benchmarks = {
         "Puntos (PPG)": 25.0,
         "Rebotes (RPG)": 10.0,
@@ -485,10 +482,8 @@ def create_player_radar_chart(player_row, team_df, team_color="#38BDF8"):
         min(100, (player_row["mpg"] / benchmarks["Minutos (MPG)"]) * 100),
         min(100, (player_row["usage_pct"] / benchmarks["% Uso (USG)"]) * 100),
     ]
-    # Cerrar polígono
     p_vals.append(p_vals[0])
     
-    # Promedios de equipo
     t_avg_ppg = team_df["ppg"].mean()
     t_avg_rpg = team_df["rpg"].mean()
     t_avg_apg = team_df["apg"].mean()
@@ -508,7 +503,6 @@ def create_player_radar_chart(player_row, team_df, team_color="#38BDF8"):
     
     fig = go.Figure()
     
-    # Equipo
     fig.add_trace(go.Scatterpolar(
         r=t_vals,
         theta=cat_closed,
@@ -519,7 +513,6 @@ def create_player_radar_chart(player_row, team_df, team_color="#38BDF8"):
         line=dict(dash="dot")
     ))
     
-    # Jugador
     fig.add_trace(go.Scatterpolar(
         r=p_vals,
         theta=cat_closed,

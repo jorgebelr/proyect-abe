@@ -148,7 +148,6 @@ def load_raw_official_players():
     
     clean_players = []
     for item in data:
-        # Excluir explícitamente cualquier miembro de cuerpo técnico
         pos_raw = str(item.get("Posicion", "")).strip().upper()
         tipo = item.get("TipoTabla", 1)
         if tipo == 2 or pos_raw in STAFF_POSITIONS:
@@ -167,13 +166,6 @@ def sync_all_genius_rosters():
     stats_map = fetch_genius_player_stats()
     official_clean = load_raw_official_players()
     
-    # Crear índice por (team_id, numero) y por nombre para vincular nombres completos
-    raw_by_team_num = {}
-    for p in official_clean:
-        num = str(p.get("Numero", "")).strip()
-        team_name = str(p.get("EquipoNombre", "")).strip().upper()
-        raw_by_team_num[(team_name, num)] = p
-        
     all_players = []
     p_counter = 1
     
@@ -208,7 +200,6 @@ def sync_all_genius_rosters():
                 a_tag = tr.find("a")
                 person_id = a_tag["href"].split("/person/")[1].split("?")[0] if a_tag and "/person/" in a_tag["href"] else ""
                 
-                # Estadísticas avanzadas de Genius Sports
                 p_stats = stats_map.get(person_id, {})
                 g = p_stats.get("g", 0)
                 gs = p_stats.get("gs", 0)
@@ -224,12 +215,10 @@ def sync_all_genius_rosters():
                 blkpg = p_stats.get("blkpg", 0.0)
                 topg = p_stats.get("topg", 0.0)
                 
-                # Nombre completo oficial
-                # Intentar buscar coincidencia en official_players_all
                 matched_name = player_short
                 matched_dob = dob
                 for raw_p in official_clean:
-                    # Match por número de camiseta y equipo similar
+                    # Se compara dorsal y equipo para evitar coincidencias con otro jugador.
                     num_match = str(raw_p.get("Numero", "")).strip() == jersey_str
                     team_match = (
                         norm_id in raw_p.get("EquipoNombre", "").upper() or
@@ -240,14 +229,11 @@ def sync_all_genius_rosters():
                         matched_dob = raw_p.get("FechaNacimiento", dob)
                         break
                         
-                # Posición estandarizada
                 std_pos = POS_MAP.get(pos_code, "Alero")
                 
-                # Altura en metros
                 height_m = round(height_cm / 100.0, 2) if height_cm > 50 else (height_cm if height_cm > 1.0 else 1.85)
                 weight_val = weight_kg if weight_kg > 40 else 80.0
                 
-                # Titularidad y USG%
                 is_starter = (gs >= (g / 2)) if g > 4 else (mpg >= 18.0)
                 usage_rate = round(min(38.0, max(8.0, (ppg * 1.5) + (topg * 1.2) + (apg * 0.8))), 1)
                 
@@ -292,7 +278,6 @@ def sync_all_genius_rosters():
         df.to_csv(out_csv, index=False)
         print(f"Sincronización exitosa: {len(df)} jugadores oficiales guardados en {out_csv}")
         
-        # Backup en JSON
         with open(os.path.join(RAW_DIR, "genius_players.json"), "w", encoding="utf-8") as f:
             json.dump(all_players, f, ensure_ascii=False, indent=2)
             
