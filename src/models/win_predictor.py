@@ -1,3 +1,5 @@
+import inspect
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -16,7 +18,12 @@ class ABEWinPredictor:
             "Cuidado de Balón (Dif. Pérdidas)"
         ]
         self.scaler = StandardScaler()
-        self.model = LogisticRegression(C=1.0, penalty="l2", solver="lbfgs", max_iter=200)
+        regularization = (
+            {"alpha": 1.0, "l1_ratio": 0.0}
+            if "alpha" in inspect.signature(LogisticRegression).parameters
+            else {"C": 1.0}
+        )
+        self.model = LogisticRegression(**regularization, solver="lbfgs", max_iter=200)
         self.is_trained = False
         self.metrics = {}
         
