@@ -83,10 +83,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Sincronizar datos oficiales desde abemexico.org y Genius Sports
+### 4. Sincronizar datos oficiales desde abemexico.org y Genius Sports (opcional)
 ```bash
 python3 src/scrapers/scheduled_sync.py
 ```
+La aplicación sincroniza automáticamente los datos si alguno de los CSV lleva 24 horas sin actualizarse. Mientras Streamlit siga ejecutándose, vuelve a sincronizarlos cada día a las 06:00 (hora local). Si el servicio se reinicia y los datos ya vencieron, inicia la actualización en segundo plano.
 
 ### 5. Ejecutar pruebas del pipeline
 ```bash

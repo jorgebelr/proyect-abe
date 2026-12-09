@@ -9,6 +9,7 @@ Estudiante: Jorge Alejandro Beltrán Rosales | Docente: David Martín Corral Cal
 import os
 import sys
 import time
+import threading
 from datetime import datetime
 import streamlit as st
 import pandas as pd
@@ -37,6 +38,7 @@ from src.visualizations.matplotlib_charts import (
     plot_monte_carlo_distribution
 )
 from src.analysis import ABEAutomatedAnalysis
+from src.scrapers.scheduled_sync import run_daily_scheduler
 
 st.set_page_config(
     page_title="Liga ABE Analytics | Temporada 2026-2027",
@@ -341,8 +343,8 @@ def render_ai_interactive_button(button_label, explanation_text, key_id, button_
         st.markdown("</div>", unsafe_allow_html=True)
 
 
-@st.cache_resource
-def load_system():
+@st.cache_resource(max_entries=2)
+def load_system(data_version):
     loader = ABEDataLoader()
     predictor = ABEWinPredictor()
     standings = loader.get_standings()
@@ -356,7 +358,30 @@ def load_system():
     return loader, predictor, mc_summary, mc_positions, analyzer
 
 
-loader, predictor, mc_summary, mc_positions, analyzer = load_system()
+@st.cache_resource
+def start_daily_sync_service():
+    sync_thread = threading.Thread(
+        target=run_daily_scheduler,
+        name="abe-daily-sync",
+        daemon=True,
+    )
+    sync_thread.start()
+    return sync_thread
+
+
+def get_processed_data_version():
+    processed_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "processed")
+    filenames = ("teams.csv", "matches.csv", "players.csv")
+    return tuple(
+        os.stat(os.path.join(processed_dir, filename)).st_mtime_ns
+        if os.path.exists(os.path.join(processed_dir, filename))
+        else None
+        for filename in filenames
+    )
+
+
+loader, predictor, mc_summary, mc_positions, analyzer = load_system(get_processed_data_version())
+start_daily_sync_service()
 teams_df = loader.get_teams()
 standings_df = loader.get_standings()
 

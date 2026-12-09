@@ -24,42 +24,14 @@ class ABEDataLoader:
         self.teams_path = os.path.join(data_dir, "teams.csv")
         self.matches_path = os.path.join(data_dir, "matches.csv")
         self.players_path = os.path.join(data_dir, "players.csv")
-        
-        self._auto_sync_if_needed(max_age_hours=12)
-        
-        if not os.path.exists(self.matches_path) or not os.path.exists(self.teams_path):
-            try:
-                from src.scrapers.scheduled_sync import run_full_sync
-                run_full_sync()
-            except Exception:
-                pass
-            
+
         self.teams_df = pd.read_csv(self.teams_path)
         self.matches_df = pd.read_csv(self.matches_path)
         self.players_df = pd.read_csv(self.players_path)
         
         if "date_display" not in self.matches_df.columns:
             self.matches_df["date_display"] = pd.to_datetime(self.matches_df["date"]).apply(format_date_es)
-            
-    def _auto_sync_if_needed(self, max_age_hours=12):
-        import time
-        now = time.time()
-        should_sync = False
-        
-        if os.path.exists(self.matches_path):
-            mtime = os.path.getmtime(self.matches_path)
-            if (now - mtime) / 3600.0 > max_age_hours:
-                should_sync = True
-        else:
-            should_sync = True
-            
-        if should_sync:
-            try:
-                from src.scrapers.scheduled_sync import run_full_sync
-                run_full_sync()
-            except Exception:
-                pass
-            
+
     def get_teams(self):
         """Retorna el DataFrame de equipos."""
         return self.teams_df.copy()
